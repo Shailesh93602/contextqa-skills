@@ -135,6 +135,17 @@ manage_test_case(action="bind_test_data", id=<case>, is_data_driven=True,
 | the test plan | `create_test_plan(environment_id=N)` / `manage_test_plan(action="patch")` | the whole plan targets one deployment |
 | one run only | `execute_test_case(environment_id=N)` / `execute_test_plan(environment_id=N)` | a one-off check against another deployment |
 
+A one-run environment must belong to the case's workspace: any other id is
+refused (`ENVIRONMENT_NOT_FOUND`) before the run starts or costs a credit, and a
+deployment that cannot apply it stops the run and says so. The run's result
+records the environment it used.
+
+A sign-in prerequisite made by Ship stays bound to its own auth profile: its
+saved session and recorded login URL belong to that profile's app, so a one-run
+override does not switch the login. Give the other deployment its own auth
+profile (or a plan whose cases sign in with `*|var|` credentials) when the
+login differs.
+
 **Test data can never be overridden at run time** — only the environment can.
 If a run needs different rows, it needs a different binding on the case.
 
