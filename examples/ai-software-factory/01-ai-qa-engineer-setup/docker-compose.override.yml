@@ -1,0 +1,7 @@
+# Put this next to GrowthBook's docker-compose.yml. Docker Compose merges the two files automatically.
+# Replace both URLs with the ones cloudflared printed (app = port 3000, api = port 3100), then: docker compose up -d
+services:
+  growthbook:
+    environment:
+      - APP_ORIGIN=https://YOUR-APP-TUNNEL.trycloudflare.com
+      - API_HOST=https://YOUR-API-TUNNEL.trycloudflare.com
