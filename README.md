@@ -125,6 +125,11 @@ These skills *call* ContextQA tools — they don't ship the tools themselves.
 `cqa-init` handles every step of this in-conversation if anything is
 misconfigured.
 
+## Examples
+
+[`examples/ai-software-factory`](examples/ai-software-factory/): the setup, prompts and a sample review from the
+AI Software Factory video series.
+
 ## Issues, contributions, ideas
 
 - Issues and feature requests:
