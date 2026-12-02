@@ -12,8 +12,14 @@ multi-repo), so they don't plan work a Ship org cannot do.
 
 ## Install
 
-One paste-able prompt for any agent is in [`INSTALL.md`](INSTALL.md). The short
-forms:
+Paste this one line into your coding agent:
+
+```text
+Set up ContextQA using https://raw.githubusercontent.com/indivatools/contextqa-skills/main/llms-install.md. You have my OK to install or update the ContextQA skills and MCP server and sign me in.
+```
+
+It installs the skills and the hosted MCP server the right way for that agent, opens the sign-in in
+your browser and checks the connection ([what it does](INSTALL.md)). The short forms, by hand:
 
 ```bash
 # Claude Code — skills + the hosted MCP server, in one install
