@@ -141,10 +141,11 @@ session.
    `cqa-tunnel`. Check with the agent's own list (`claude plugin details contextqa@contextqa`,
    `codex plugin list`, `npx skills list -g`). A connector-only app has none; say so.
 2. **MCP server:** registered and signed in, from the agent's MCP list.
-3. **Live call in this session:** call `get_current_user`, then `get_current_workspace`. Both are
-   read-only. Say which organisation, user and workspace came back. If the tools are not loaded here
-   yet, say so and name the one step left (reload, new session or restart). Don't report this step as
-   passed.
+3. **Live call in this session:** call `get_current_user`, then `get_current_workspace`, on the server
+   you just set up. Both are read-only. Say which organisation, user and workspace came back. If
+   another ContextQA server or connector answers instead, name it and the account it is signed in
+   as; it does not count for this check. If the tools are not loaded here yet, say so and name the
+   one step left (reload, new session or restart). Don't report this step as passed.
 4. **Health check:** run the `cqa-init` skill (`/cqa-init` where slash commands exist). It gives a
    ready / not ready verdict and the next step.
 
