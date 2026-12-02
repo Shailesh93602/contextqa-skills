@@ -35,8 +35,9 @@ repo under **Dashboard → Plugins & MCPs → Team Marketplaces**; in VS Code, t
 `chat.plugins.enabled` and add this repo under **Chat: Open Customizations →
 Plugins → Configure Marketplaces**.
 
-Codex and VS Code read the root `plugin.json` and `mcp.json`; Claude Code and
-Cursor read `.claude-plugin/plugin.json` and `.mcp.json`. Keep both in sync.
+Codex and VS Code read the root `plugin.json` and `mcp.json`; Claude Code, Cursor
+and Factory read `.claude-plugin/`, `.cursor-plugin/` and `.factory-plugin/` with
+`.mcp.json`. Keep them in sync.
 
 Then point your MCP client at **`https://mcp.contextqa.com/mcp`** if the plugin
 didn't do it for you ([per-client setup](https://mcp.contextqa.com/docs)). The
@@ -141,6 +142,11 @@ These skills *call* ContextQA tools — they don't ship the tools themselves.
 `cqa-init` handles every step of this in-conversation if anything is
 misconfigured.
 
+## Examples
+
+[`examples/ai-software-factory`](examples/ai-software-factory/): the setup, prompts and a sample review from the
+AI Software Factory video series.
+
 ## Issues, contributions, ideas
 
 - Issues and feature requests:
@@ -152,3 +158,7 @@ misconfigured.
 ## License
 
 MIT. See [`LICENSE`](LICENSE).
+
+## Coding agent integrations
+
+See [Devin, Cursor, Factory/Droid and MCP Registry setup](docs/agent-integrations.md). Marketplace approval and account authorization are separate from package installation.

@@ -1,0 +1,16 @@
+# Rules for coding agents in this repo
+
+## Tickets
+- Tickets are in Linear, team CON. "Build CON-38" means: read CON-38 with the Linear MCP and build exactly its
+  acceptance criteria.
+
+## Branches and pull requests
+- Base branch: `demo/payments`. Never push to it directly.
+- Branch name: the ticket's Linear branch name (for example `con-38-quick-amount-buttons`).
+- PR title: `CON-38 feat(payments): <what changed>`.
+- PR body: what changed, how to try it, and which tests you added or changed.
+- Open the PR, don't merge it. A person merges after the ContextQA check.
+
+## Code
+- Keep `data-test` attributes when you change a component. End-to-end tests find elements by them.
+- Run `yarn lint` and `yarn types` before opening the PR.
