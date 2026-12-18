@@ -72,10 +72,14 @@ evidence (a run link) or its reason:
 | Status | Means | Evidence |
 |---|---|---|
 | `passed` | It ran on the build under test and passed | Run link |
-| `failed` | It ran on the build under test and failed | Run link and the failed step |
+| `failed` | It ran on the build under test and one of its own steps failed | Run link and the failed step |
 | `blocked` | It should have run and could not: an environment gap (sign-in failed for every case, the app did not answer, no test data), something the platform cannot do here (a browser the plan does not offer), the credit ceiling, the round limit, a run timeout, a ContextQA error that stayed after the retry, or acceptance tests still red so the later phases never started | The reason, and the run link if one exists |
 | `excluded` | Left out by a choice: standard mode, a phase the user did not pick or dropped for this run, a step turned off in `steps` | The choice and where it was made (file or prompt) |
 | `not applicable` | Does not apply to this item: `api` on an item that changes no HTTP endpoint, `wrong_input` on an item with no input, the extra phases on a bug | One line from the spec |
+
+A run that stops in a sign-in prerequisite, before the test's own steps start, is `blocked` (reason:
+sign-in), not `failed`: it says nothing about the item. Name the prerequisite and its failed step, and
+what would fix it (for example a sign-in step that does not work at phone width).
 
 `blocked` is never counted as passed. The scorecard lists blocked tests in their own list, apart from
 the failed ones, so a reader sees at once whether the product failed or the run could not check it.
