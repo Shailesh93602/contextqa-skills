@@ -50,6 +50,10 @@ A full example is in [../assets/factory.example.json](../assets/factory.example.
 | `testing.mode` | `standard`, `full` | `standard` | `standard`: the ticket's acceptance criteria only, on Chrome. `full`: also the phases in `testing.phases`. No `testing` key = `standard`. A run can override it in the prompt ("with full testing"). See [testing-modes.md](testing-modes.md) |
 | `testing.phases` | list of `wrong_input`, `browsers`, `screen_sizes`, `api`; or `null` | `null` (all four) | The extra phases in `full` mode. Ignored in `standard` |
 
+Each group (`environment`, `git`, `steps`, `testing`, `approvals`, `credits`, `limits`) is its own
+object, so later options go into their group without renaming anything. A key that is missing takes
+its default: a file written before `testing` existed runs in `standard` mode.
+
 Fixed rules the file cannot change: a person merges, whatever the scorecard's recommendation says; a person approves destructive test actions;
 nothing is pushed to the base branch.
 
