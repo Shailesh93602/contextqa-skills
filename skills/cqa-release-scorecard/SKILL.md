@@ -1,12 +1,12 @@
 ---
 name: cqa-release-scorecard
-description: Finish a factory run - re-run every finished item's ContextQA tests once on the base branch or release environment, then write a scorecard per item (spec, tests, runs, PR impact, regression, rounds, time, credits, status) with evidence links and an honest list of what was not covered. Use as the last stage of cqa-factory, or when the user says "release check", "scorecard", "are we ready to release", or "summarise the factory run".
+description: Finish a factory run - re-run every finished item's ContextQA tests once on the base branch or release environment, then write a scorecard that opens with a GO / NO-GO recommendation and has one row per item (spec, tests, runs, full-mode phases, PR impact, regression, rounds, time, credits, status) with evidence links and an honest list of what was not covered. Use as the last stage of cqa-factory, or when the user says "release check", "scorecard", "are we ready to release", or "summarise the factory run".
 ---
 
 # Release check and scorecard
 
-A person decides to release. This skill gives them the evidence. Options: `steps.scorecard`,
-`environment.*`, credit ceiling.
+A person decides to release. This skill gives them the evidence and a recommendation. Options:
+`steps.scorecard`, `environment.*`, `testing.*`, credit ceiling.
 
 ## 1. Release check
 
@@ -17,7 +17,8 @@ the end of a factory run with nothing merged → write the scorecard with "Relea
 
 1. Which build: the base branch after the merges, or the release environment the user names.
    With `tunnel`, check out `git.base_branch`, rebuild, and confirm the URL answers.
-2. Count the cases: every test of every `done` item, plus each fixed bug's regression test.
+2. Count the cases: every test of every `done` item, plus each fixed bug's regression test. In full
+   mode, the phase cases too, each on the browser or screen size it ran on in the factory run.
    Check the credit ceiling. Not enough left → run the bug regression tests first, then features in
    backlog order, and list what did not run.
 3. Run them once (`cqa-run-and-verify`, section 2). No fix loop here: a failure on the base branch is
@@ -39,6 +40,28 @@ the session said along the way:
 - Every number carries its source (result id, ledger rows, balance read at <time>). A number you
   cannot trace to one is written "unknown", never filled in from memory.
 
+### The recommendation line
+
+The first line of the scorecard, before the table:
+
+- `**Recommendation: GO.** Every required test passed on <the branch builds | the merged build>
+  (<passed> of <required>). A person still reviews, decides and merges.`
+- `**Recommendation: NO-GO.** <what failed, did not run or is missing, each with its item, criterion
+  and phase>. A person still reviews, decides and merges.`
+
+The second line names the testing mode in force and where it came from (file or prompt), and the
+phases, for example `Testing: full (from the prompt): wrong input, other browsers, screen sizes, API.`
+
+Which tests are required, and when the answer is NO-GO: the `cqa-factory` skill's
+`references/testing-modes.md`, "Required tests and the recommendation". In short: GO only when every
+required test ran and passed, every criterion has a test and no item stopped. Anything failed, not
+run, missing or stopped by a ceiling → NO-GO. In full mode, a phase in force that could not run →
+NO-GO; a phase that does not apply to an item does not count.
+
+Count from the results read now, not from the session. No percentage, no score. Before the merge the
+line is about the branch builds; after the release check, about the merged build (a release-check
+failure makes it NO-GO).
+
 One row per item:
 
 | Column | From |
@@ -47,6 +70,7 @@ One row per item:
 | Spec | number of criteria; vague lines flagged |
 | Tests | kept / generated; criteria with no test |
 | Run on the build | passed / failed / not run, per criterion |
+| Full-mode phases | full mode only: per phase, passed / failed / not run / does not apply, with browser or screen size and the reason; "standard mode" otherwise |
 | Bug | failed before the fix for the reported reason (step and input it created)? passed after? |
 | PR impact | impacted count, passed / failed, or "nothing to run" or "skipped" |
 | Release check | passed / failed / not run |
@@ -54,6 +78,7 @@ One row per item:
 | Time | start to end of the item |
 | Credits | estimate from the ledger; real figure from this run's own `usage` rows if the owner could read it (never the org-wide `summary`) |
 | Status | done / needs human / skipped, with the reason |
+| Recommendation | GO or NO-GO for this item, with the reason |
 | Evidence | ContextQA result links |
 
 Under the table, answer these for the run as a whole, one line each, from the rows above:
@@ -68,8 +93,12 @@ Under the table, answer these for the run as a whole, one line each, from the ro
 
 Always add this section. Name what was not checked, for example:
 - stages turned off in `steps`, or skipped (no PR, no tracker, fixed URL);
-- kinds of testing the run did not do (performance, security, accessibility, other browsers, mobile)
-  unless tests for them ran;
+- in standard mode: the full-mode phases (wrong input and edge cases, other browsers, phone and
+  tablet screen sizes, API checks), and that a run "with full testing" adds them;
+- in full mode: phases dropped for this run, or not applicable to an item, each with the reason;
+- always, because ContextQA's MCP server cannot run them: accessibility, page speed and performance,
+  load, security (OWASP Top 10), database contents, real phones and native mobile apps (the list and
+  reasons are in `references/testing-modes.md` of the `cqa-factory` skill);
 - items stopped by the credit ceiling or the round limit;
 - results that are estimates (credits for non-owners);
 - tests whose data the run repaired (they passed on repaired data).
@@ -77,4 +106,5 @@ Always add this section. Name what was not checked, for example:
 ## Rules
 
 - Report only what the runs say. A test that did not run is "not run", never "passed".
-- Never merge, tag, deploy or release. Those are a person's steps.
+- Never merge, tag, deploy or release. Those are a person's steps, whatever the recommendation says.
+- Never write GO when a required test is unknown, missing or not run.

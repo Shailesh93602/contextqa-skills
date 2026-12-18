@@ -1,0 +1,182 @@
+# Testing modes: standard and full
+
+The factory has two testing modes. The user picks one at setup (`testing.mode` in
+`.contextqa/factory.json`) and can change it for one run in the prompt.
+
+| Mode | What it tests | Cost |
+|---|---|---|
+| `standard` (default) | The ticket's acceptance criteria: up to `limits.max_tests_per_item` tests per item, on Chrome. Bugs: reproduce before the fix, verify after. PR impact when it is on. | What the factory has always cost |
+| `full` | Everything in `standard`, then the extra phases below, on the same build | More credits per item (see "Credits") |
+
+A file with no `testing` key is `standard`. Existing setups behave exactly as before.
+
+## Phases in full mode
+
+Each phase uses something the ContextQA MCP server can really do. A phase that ContextQA cannot run
+is never imitated with another tool, an AI step or a guess: it is reported as not covered, with the
+reason.
+
+| Phase id | Name in the scorecard | How it runs | Applies to |
+|---|---|---|---|
+| `wrong_input` | Wrong input and edge cases | The spec gets extra criteria for wrong input and edge cases (`AC-E1`, `AC-E2`, ...). The same ContextQA generation that writes the acceptance tests writes tests for them. Up to `limits.max_tests_per_item` more tests | Features and enhancements with an input the user types, picks or uploads |
+| `browsers` | Other browsers | Each acceptance test runs again on every other browser the org offers: `get_available_devices` `device_type="browser"`, then `execute_test_case` with `browser` = each `device_key` except Chrome and Chromium (for example `firefox`, `webkit` (Safari), `edge`) | Features and enhancements |
+| `screen_sizes` | Phone and tablet screen sizes | Each acceptance test runs again at one phone size and one tablet size: `get_available_devices` `device_type="viewport"`, the first `MOBILE` preset and the first `TABLET` preset. Set it on the test with `manage_test_case` `action="patch"`, `id`, `viewport_id`; run it; then set the test's own `viewport_id` back (section "Screen sizes") | Features and enhancements with a screen |
+| `api` | API checks | Up to `limits.max_tests_per_item` API tests (`create_test_case` `test_type="API_TESTCASE"`), one per API criterion (`AC-A1`, ...), run with `execute_test_case` | Items that add or change an HTTP endpoint the environment's URL serves |
+
+Fewer browsers or presets come back for some orgs (some plans offer Chrome only). The factory uses
+only what `get_available_devices` lists for this org, read at the start of the run.
+
+### What full mode does not cover
+
+ContextQA's MCP server has no tool that starts these checks, so the factory cannot run them. They are
+always listed under "What this run does not cover" in the scorecard, with the reason, and never shown
+as passed:
+
+| Check | Why it is not covered |
+|---|---|
+| Accessibility (WCAG) | No MCP tool starts an accessibility check |
+| Page speed and performance | No MCP tool starts a page speed or performance check |
+| Load (many users at once) | No MCP tool starts a load test |
+| Security (OWASP Top 10, scans) | No MCP tool starts a security scan |
+| Database contents | No MCP tool reads the app's database. A test checks only what the app shows or its API returns |
+| Real phones and tablets, native mobile apps | The factory builds and tests a web app. `screen_sizes` checks phone and tablet sizes in a desktop browser, not on a real device |
+| Third-party services on their own | Covered only as far as a test of this app uses them |
+| Bugs, in the extra phases | The full-mode phases run on features and enhancements. A bug's required tests are its reproduction before the fix and its verify after it |
+
+These are fixed facts about the MCP server, not settings. If a later MCP release adds a tool for one
+of them, a new phase is added here; until then, do not offer them as phases.
+
+## Choosing the mode
+
+- **Setup** (`cqa-factory-setup`, question 8) asks once: standard or full, and in full mode, all
+  phases or only some. It writes `testing.mode` and `testing.phases`.
+- **One run**: the user says it in the prompt. "Run the ContextQA factory on ABC-12 with full
+  testing", "... with standard testing", or "... with full testing, other browsers and API only". The
+  prompt wins over the file for that run only; the file is not changed.
+- `testing.phases`: a list of phase ids, or `null` for all four. Read only in full mode.
+- An unknown mode or phase name, in the file or the prompt → stop and ask. Never guess which one was meant.
+- No other key or switch turns a phase on or off.
+
+Write the mode and phase list in force to the run's `backlog.md` header and to the ledger's first line
+(`{"time": ..., "testing": {"mode": "full", "phases": [...], "from": "prompt" | "file"}}`).
+
+## Required tests and the recommendation
+
+The scorecard opens with one line: **Recommendation: GO** or **Recommendation: NO-GO**.
+
+**Required tests** for a run:
+- standard: every acceptance-criterion test of every item; for a bug, the reproduction (failed before
+  the fix, for the reported reason) and the verify (passed after it); every impacted test the PR impact
+  stage ran.
+- full: all of the above, plus every test of every phase in force for an item it applies to.
+
+**GO** only when every required test ran and passed, every criterion has a test, and no item stopped.
+**NO-GO** when any of these is true:
+- a required test failed;
+- a required test did not run (credit ceiling, round limit, run timeout, a ContextQA error that stayed
+  after the retry, an item marked `needs human` or `skipped`);
+- a criterion has no test (a gap);
+- a phase in force for this run could not run (see the next section).
+
+A test that passed only on repaired data (`cqa-run-and-verify`, section 3b) counts as passed, and the
+scorecard names it.
+
+Never give a percentage or a score. The line always ends with: "A person still reviews, decides and
+merges." The factory never merges, whatever the line says.
+
+### A phase that cannot run
+
+Rule: **a phase in force that could not run makes the run NO-GO.** The user asked for it, so a
+result without it is not the result they asked for.
+
+To keep that from surprising anyone, the factory checks each phase before it spends credits, at the
+start of the run:
+- `browsers`: `get_available_devices` lists no browser other than Chrome or Chromium.
+- `screen_sizes`: no `MOBILE` or no `TABLET` viewport preset.
+- `api`: no API test can reach the endpoint (for example it is not served on the environment's URL).
+
+If one fails, tell the user which phase, why, and ask: "drop it for this run" or "keep it (the result
+will be NO-GO)". Dropped → it is out of force for this run and listed under "What this run does not
+cover" with the reason. An unattended run, or no answer, keeps it in force: the run goes on and the
+recommendation is NO-GO, with the reason.
+
+A phase that **does not apply** to an item is different and never makes NO-GO: `api` on an item that
+adds or changes no HTTP endpoint, `wrong_input` on an item with no input, any extra phase on a bug.
+The scorecard writes "does not apply" and the reason (one line from the spec). Decide "applies" from
+the spec's own criteria, never from keywords in the ticket.
+
+## How each phase runs
+
+All phases run on the item's build after its acceptance tests pass on Chrome. If the acceptance tests
+are still red after the last fix round, the item is `needs human` and its phases do not run (they
+count as "did not run").
+
+Failures are read the same way as any other (`cqa-run-and-verify`, section 3): app wrong, test data
+wrong, test wrong, environment, ContextQA side. An app fix in a phase uses the same
+`limits.fix_rounds`; after the fix, re-run the failed case and then the acceptance tests on Chrome once.
+
+Run phase cases `limits.parallel_runs` at a time when they only read the test user's data.
+
+### Wrong input and edge cases
+
+1. In the spec (`cqa-spec-to-tests`, section 2), add `AC-E1` ... : for each input in the acceptance
+   criteria, what the app must do with an empty value, a value that is too long, the wrong format, and
+   the boundary values. Only what the request, the existing code (its validation rules) or the user
+   says. An expected result nobody stated is a question, not a criterion.
+2. They are shown at the `spec` approval point with the other criteria.
+3. They go into the same `requirements_text`, after the acceptance criteria, with one line: "Also
+   write one test for each AC-E criterion, named 'Edge: <criterion>'." No second generation call.
+4. Keep up to `limits.max_tests_per_item` of them, one per criterion, in the same suite.
+
+### Other browsers
+
+For each acceptance test and each browser: `execute_test_case` with `test_case_id`, `environment_id`
+and `browser`. One credit per case per browser. A failure that happens only on one browser is still
+a failure; read its evidence like any other.
+
+### Screen sizes
+
+1. Read each acceptance test's own `viewport_id` (`get_test_case`) and write it to the run folder
+   (`viewports.json`: test id → its own value, `null` if none) **before** any change.
+2. For the phone preset, then the tablet preset: `manage_test_case` `action="patch"`, `id`,
+   `viewport_id` = the preset id; `execute_test_case`; wait for the result.
+3. After the last run of that test (or if the run stops for any reason), set the test's `viewport_id`
+   back to its value in `viewports.json` (`null_fields=["viewport_id"]` when it was `null`). Check it
+   with `get_test_case`. A test left at a phone size is a bug in the run: say so.
+
+### API checks
+
+1. In the spec, add `AC-A1` ... for each HTTP endpoint the item adds or changes: method, path, input,
+   and the status and response fields expected. From the request and the code only.
+2. If the app serves an OpenAPI (Swagger) file at a URL ContextQA can reach,
+   `generate_tests_from_swagger` with that URL, and keep the tests for these endpoints. Otherwise write
+   one API test per criterion with `create_test_case`, `test_type="API_TESTCASE"`, `environment_id`,
+   and `api_steps` built from the criterion: the URL from the environment's URL parameter
+   (`*|base_url|/api/...`), `expected_status`, and `validation_body` for each expected field. A
+   protected endpoint signs in first in the same test, with the environment's user name and password
+   parameters (`*|...|` tokens), never a literal value.
+3. These tests are shown at the `tests` approval point like the generated ones. This is the one place
+   the factory writes a ContextQA test itself; it still never changes what a test checks afterwards.
+
+## Credits
+
+Before the first billable call of an item in full mode, print the estimate for the item, by phase
+(the table in [credits.md](credits.md)). With `n` acceptance tests, `e` edge tests, `b` other
+browsers and `a` API tests:
+
+| Phase | Extra credits for one item |
+|---|---|
+| `wrong_input` | `e` runs (the generation is the same call) |
+| `browsers` | `n × b` |
+| `screen_sizes` | `n × 2` |
+| `api` | `a` |
+
+Example: 4 acceptance tests, 3 edge tests, 3 other browsers, 2 API tests = 3 + 12 + 8 + 2 = 25 more
+credits than standard, before any fix round.
+
+If the item's estimate goes past `credits.ceiling_per_item`, or the run's past
+`credits.ceiling_per_session`, ask before the item starts, in two or three lines: what it would cost,
+the ceiling, and the choices (raise the ceiling for this run, drop phases for this item, or stop the
+item). This is the same ask as any other approval point, and it is asked even when every approval is
+`auto`. An unattended run with no answer does not go past the ceiling: the phases that do not fit are
+"did not run: credit ceiling", and the recommendation is NO-GO.

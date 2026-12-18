@@ -91,3 +91,22 @@ says is the bug.
 Per acceptance criterion: `passed`, `failed` (with the failed step and evidence link) or `not run`,
 each with the result id it comes from. Include rounds used, minutes taken, credits used, and every
 data repair (section 3b). Passed with 0 cases run is "not run", not "passed".
+In full mode, also report each phase's cases (section 6) the same way, per browser and per screen size.
+
+## 6. Full testing mode: the extra phases
+
+Only when the run's testing mode is `full` (`cqa-factory`, section 0). The phases, how each one runs,
+and which ones apply to an item are in the `cqa-factory` skill's `references/testing-modes.md`. Here:
+
+1. Start only when the item's acceptance tests pass on Chrome. Still red after the last round → the
+   phases "did not run: acceptance tests failed".
+2. Check the credit estimate for the phases first (`cqa-factory`, section 4, "Full mode").
+3. Run each phase's cases with `execute_test_case`: `browser` for other browsers; a `viewport_id`
+   patch, run, and patch back for screen sizes (keep `viewports.json` first, and always restore);
+   the item's edge and API tests as they are. `limits.parallel_runs` at a time when the cases only
+   read the test user's data.
+4. Read every failure with section 3. An app fix uses the same `limits.fix_rounds`; after it, re-run
+   the failed case, then the acceptance tests on Chrome once.
+5. Report each case as `passed`, `failed` or `not run`, with its phase, browser or screen size, and
+   result id. A phase in force that could not run is `not run` with the reason; one that does not
+   apply to the item is `does not apply` with the reason.
