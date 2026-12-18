@@ -137,7 +137,7 @@ Never split one job into smaller calls to stay under `ask_above`.
 ([references/testing-modes.md](references/testing-modes.md), "Credits"). If it goes past
 `ceiling_per_item` or the run's `ceiling_per_session`, ask first (raise the ceiling for this run, drop
 phases for this item, or stop the item), even when every approval is `auto`. With no answer, never go
-past the ceiling: the phases that do not fit "did not run: credit ceiling".
+past the ceiling: the phases that do not fit are `blocked` (credit ceiling).
 
 ## 5. Stop rules
 

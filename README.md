@@ -133,8 +133,11 @@ server has no tool that runs them. The scorecard always lists them under "What t
 cover".
 
 **GO / NO-GO.** The scorecard opens with "Recommendation: GO" only when every required test ran and
-passed. A failed, missing or skipped test, an item stopped by the credit ceiling, or a full-mode phase
-that could not run makes it NO-GO, with the reason. It is advice: a person still decides and merges.
+passed on the build under test. Every test and phase gets one status: passed, failed, blocked (it
+could not run: an environment gap, the credit ceiling, a phase your plan does not offer), excluded (you
+left it out) or not applicable. Any failed or blocked required test makes it NO-GO, with the reason;
+blocked tests are listed apart from failed ones, so you can tell a product failure from a run that
+could not check. It is advice: a person still decides and merges.
 
 In Claude Code the plugin also adds a read-only `cqa-reviewer` subagent that `cqa-build` uses for the
 review.

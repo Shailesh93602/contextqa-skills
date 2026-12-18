@@ -64,30 +64,74 @@ Write the mode and phase list in force to the run's `backlog.md` header and to t
 
 The scorecard opens with one line: **Recommendation: GO** or **Recommendation: NO-GO**.
 
-**Required tests** for a run:
+### One status per test and per phase
+
+Every required test, every phase and every item in the scorecard has exactly one of these, with its
+evidence (a run link) or its reason:
+
+| Status | Means | Evidence |
+|---|---|---|
+| `passed` | It ran on the build under test and passed | Run link |
+| `failed` | It ran on the build under test and failed | Run link and the failed step |
+| `blocked` | It should have run and could not: an environment gap (sign-in failed for every case, the app did not answer, no test data), something the platform cannot do here (a browser the plan does not offer), the credit ceiling, the round limit, a run timeout, a ContextQA error that stayed after the retry, or acceptance tests still red so the later phases never started | The reason, and the run link if one exists |
+| `excluded` | Left out by a choice: standard mode, a phase the user did not pick or dropped for this run, a step turned off in `steps` | The choice and where it was made (file or prompt) |
+| `not applicable` | Does not apply to this item: `api` on an item that changes no HTTP endpoint, `wrong_input` on an item with no input, the extra phases on a bug | One line from the spec |
+
+`blocked` is never counted as passed. The scorecard lists blocked tests in their own list, apart from
+the failed ones, so a reader sees at once whether the product failed or the run could not check it.
+
+### Which tests are required
+
 - standard: every acceptance-criterion test of every item; for a bug, the reproduction (failed before
-  the fix, for the reported reason) and the verify (passed after it); every impacted test the PR impact
-  stage ran.
+  the fix, for the reported reason) and the verify (passed after it); the impacted tests of the PR
+  impact stage when it is on.
 - full: all of the above, plus every test of every phase in force for an item it applies to.
 
-**GO** only when every required test ran and passed, every criterion has a test, and no item stopped.
-**NO-GO** when any of these is true:
-- a required test failed;
-- a required test did not run (credit ceiling, round limit, run timeout, a ContextQA error that stayed
-  after the retry, an item marked `needs human` or `skipped`);
-- a criterion has no test (a gap);
-- a phase in force for this run could not run (see the next section).
+`excluded` and `not applicable` tests are not required. The checks no MCP tool can run (accessibility
+and the rest, "What full mode does not cover") are never required: they are listed as not covered
+and never change the line.
+
+### The rule
+
+**GO** only when every required test is `passed`, on the build actually under test (section "The build
+under test"), every criterion has a test, and no item stopped.
+
+**NO-GO** when any required test is `failed` or `blocked`, a criterion has no test (a gap), or the
+build under test could not be confirmed.
+
+A run where nothing failed but some required tests were blocked (for example only environment gaps)
+is **NO-GO**, because there is no evidence for those tests, and no evidence is not a pass. The line
+then says so in plain words, so it is not read as a product failure: "NO-GO: no test failed; 3
+required tests were blocked (sign-in to the test environment failed). Fix the environment and run them
+again."
 
 A test that passed only on repaired data (`cqa-run-and-verify`, section 3b) counts as passed, and the
-scorecard names it.
+scorecard names it. A PR impact result that ContextQA capped or cut short (not every impacted test
+analysed or run) is "partial", never "0 impacted" or "safe": the impacted tests it did not run are
+`blocked`.
 
 Never give a percentage or a score. The line always ends with: "A person still reviews, decides and
 merges." The factory never merges, whatever the line says.
 
+### The build under test
+
+A result counts only if it came from the build the item is about. A run on the wrong build looks like
+a regression, or hides one. Before the first run of each round (`cqa-run-and-verify`, section 1):
+- the environment URL serves the item's build: with `tunnel`, the build was made in this session from
+  the branch's current commit (write the commit to the run folder at build time and compare it with
+  `git rev-parse HEAD` before each round); with `preview`, the commit the preview reports (its
+  deployment status, or a version page or header the app offers) is the branch's head commit;
+- with `environment.auth_profile_id` set, the auth profile's app URL has the same host as the
+  environment URL (`manage_auth_profiles` `action="list"`).
+
+A mismatch, or a commit that cannot be read, stops the item's runs with a clear message ("the preview
+serves abc1234, the branch is at def5678; wait for the deploy or point the environment at the right
+URL"). Nothing is run on an unconfirmed build: its tests are `blocked`, and the line is NO-GO.
+
 ### A phase that cannot run
 
-Rule: **a phase in force that could not run makes the run NO-GO.** The user asked for it, so a
-result without it is not the result they asked for.
+A phase in force that cannot run is `blocked`, so it makes the run **NO-GO**. The user asked for it,
+so a result without it is not the result they asked for.
 
 To keep that from surprising anyone, the factory checks each phase before it spends credits, at the
 start of the run:
@@ -96,20 +140,18 @@ start of the run:
 - `api`: no API test can reach the endpoint (for example it is not served on the environment's URL).
 
 If one fails, tell the user which phase, why, and ask: "drop it for this run" or "keep it (the result
-will be NO-GO)". Dropped → it is out of force for this run and listed under "What this run does not
-cover" with the reason. An unattended run, or no answer, keeps it in force: the run goes on and the
-recommendation is NO-GO, with the reason.
+will be NO-GO)". Dropped → `excluded` for this run, with the reason. An unattended run, or no answer,
+keeps it in force: the run goes on, the phase is `blocked`, and the recommendation is NO-GO.
 
-A phase that **does not apply** to an item is different and never makes NO-GO: `api` on an item that
-adds or changes no HTTP endpoint, `wrong_input` on an item with no input, any extra phase on a bug.
-The scorecard writes "does not apply" and the reason (one line from the spec). Decide "applies" from
+A phase that **does not apply** to an item is `not applicable` and never makes NO-GO. Decide it from
 the spec's own criteria, never from keywords in the ticket.
 
 ## How each phase runs
 
-All phases run on the item's build after its acceptance tests pass on Chrome. If the acceptance tests
-are still red after the last fix round, the item is `needs human` and its phases do not run (they
-count as "did not run").
+All phases run on the item's build. The edge and API tests are new tests on Chrome, so they may run
+in the same round as the acceptance tests. Other browsers and screen sizes repeat the acceptance tests,
+so they start only after those pass on Chrome. If the acceptance tests are still red after the last
+fix round, the item is `needs human` and the phases not yet run are `blocked` (acceptance tests failed).
 
 Failures are read the same way as any other (`cqa-run-and-verify`, section 3): app wrong, test data
 wrong, test wrong, environment, ContextQA side. An app fix in a phase uses the same
@@ -179,4 +221,4 @@ If the item's estimate goes past `credits.ceiling_per_item`, or the run's past
 the ceiling, and the choices (raise the ceiling for this run, drop phases for this item, or stop the
 item). This is the same ask as any other approval point, and it is asked even when every approval is
 `auto`. An unattended run with no answer does not go past the ceiling: the phases that do not fit are
-"did not run: credit ceiling", and the recommendation is NO-GO.
+`blocked` (credit ceiling), and the recommendation is NO-GO.

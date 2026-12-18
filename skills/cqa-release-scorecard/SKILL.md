@@ -46,17 +46,21 @@ The first line of the scorecard, before the table:
 
 - `**Recommendation: GO.** Every required test passed on <the branch builds | the merged build>
   (<passed> of <required>). A person still reviews, decides and merges.`
-- `**Recommendation: NO-GO.** <what failed, did not run or is missing, each with its item, criterion
-  and phase>. A person still reviews, decides and merges.`
+- `**Recommendation: NO-GO.** <how many required tests failed and how many were blocked, then each
+  one with its item, criterion and phase>. A person still reviews, decides and merges.` When none
+  failed and some were blocked, say it plainly: "No test failed; <n> required tests were blocked
+  (<reason>)." 
 
 The second line names the testing mode in force and where it came from (file or prompt), and the
 phases, for example `Testing: full (from the prompt): wrong input, other browsers, screen sizes, API.`
 
-Which tests are required, and when the answer is NO-GO: the `cqa-factory` skill's
-`references/testing-modes.md`, "Required tests and the recommendation". In short: GO only when every
-required test ran and passed, every criterion has a test and no item stopped. Anything failed, not
-run, missing or stopped by a ceiling → NO-GO. In full mode, a phase in force that could not run →
-NO-GO; a phase that does not apply to an item does not count.
+Which tests are required, the five statuses, and when the answer is NO-GO: the `cqa-factory` skill's
+`references/testing-modes.md`, "Required tests and the recommendation". In short: every test, phase
+and item gets one status, `passed`, `failed`, `blocked`, `excluded` or `not applicable`, with a run
+link or a reason. GO only when every required test is `passed` on the confirmed build under test,
+every criterion has a test and no item stopped. Any required test `failed` or `blocked` (environment
+gap, credit ceiling, round limit, a full-mode phase that could not run, an unconfirmed build) →
+NO-GO. `excluded` and `not applicable` do not count.
 
 Count from the results read now, not from the session. No percentage, no score. Before the merge the
 line is about the branch builds; after the release check, about the merged build (a release-check
@@ -69,11 +73,11 @@ One row per item:
 | Item, type, title | the board |
 | Spec | number of criteria; vague lines flagged |
 | Tests | kept / generated; criteria with no test |
-| Run on the build | passed / failed / not run, per criterion |
-| Full-mode phases | full mode only: per phase, passed / failed / not run / does not apply, with browser or screen size and the reason; "standard mode" otherwise |
+| Run on the build | the build's commit; per criterion: passed / failed / blocked, with run link or reason |
+| Full-mode phases | per phase: passed / failed / blocked / excluded / not applicable, with browser or screen size and run link or reason. Standard mode: `excluded (standard mode)` |
 | Bug | failed before the fix for the reported reason (step and input it created)? passed after? |
-| PR impact | impacted count, passed / failed, or "nothing to run" or "skipped" |
-| Release check | passed / failed / not run |
+| PR impact | impacted count, passed / failed / blocked; "nothing to run"; "excluded" when off. A capped or cut-short result is "partial (<n> of <m> analysed or run)", never "0 impacted" or "safe" |
+| Release check | passed / failed / blocked, or "not run yet" before the merge |
 | Rounds | fix rounds used; test data repairs (from `test-repairs.md`), each with its evidence |
 | Time | start to end of the item |
 | Credits | estimate from the ledger; real figure from this run's own `usage` rows if the owner could read it (never the org-wide `summary`) |
@@ -81,7 +85,8 @@ One row per item:
 | Recommendation | GO or NO-GO for this item, with the reason |
 | Evidence | ContextQA result links |
 
-Under the table, answer these for the run as a whole, one line each, from the rows above:
+Under the table, list the **blocked** required tests on their own (test, phase, reason), apart from
+the failed ones. Then answer these for the run as a whole, one line each, from the rows above:
 1. Was each spec testable?
 2. Did each criterion get a test?
 3. Did the tests pass on the real build?
@@ -105,6 +110,7 @@ Always add this section. Name what was not checked, for example:
 
 ## Rules
 
-- Report only what the runs say. A test that did not run is "not run", never "passed".
+- Report only what the runs say. A test that did not run is `blocked` (required) or `excluded` /
+  `not applicable` (not required), never `passed`.
 - Never merge, tag, deploy or release. Those are a person's steps, whatever the recommendation says.
-- Never write GO when a required test is unknown, missing or not run.
+- Never write GO when a required test is unknown, missing or blocked.
