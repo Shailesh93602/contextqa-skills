@@ -89,7 +89,7 @@ Show the defaults from your checks and ask the user to change any line:
    - standard: tests the ticket's acceptance criteria, up to 4 tests per item, on Chrome;
    - full: also wrong input and edge cases, the other browsers this org offers (from check 10), phone
      and tablet screen sizes, and API checks for items that change an API. It costs more credits: about
-     25 more for an item with 4 tests (the table in `cqa-factory` `references/testing-modes.md`);
+     50 more for an item with 4 tests (the table in `cqa-factory` `references/testing-modes.md`);
    - full can run all four phases or only some;
    - either way, the scorecard opens with GO or NO-GO, and a person still decides and merges;
    - full mode still does not cover accessibility, page speed, load, security or the database: ContextQA's

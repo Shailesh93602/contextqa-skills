@@ -178,13 +178,15 @@ a failure; read its evidence like any other.
 
 ### Screen sizes
 
-1. Read each acceptance test's own `viewport_id` (`get_test_case`) and write it to the run folder
-   (`viewports.json`: test id → its own value, `null` if none) **before** any change.
+1. Read each acceptance test's own `viewportId` and `status` (`get_test_case`) and write them to the
+   run folder (`viewports.json`: test id → its own values, `null` if none) **before** any change.
 2. For the phone preset, then the tablet preset: `manage_test_case` `action="patch"`, `id`,
    `viewport_id` = the preset id; `execute_test_case`; wait for the result.
-3. After the last run of that test (or if the run stops for any reason), set the test's `viewport_id`
-   back to its value in `viewports.json` (`null_fields=["viewport_id"]` when it was `null`). Check it
-   with `get_test_case`. A test left at a phone size is a bug in the run: say so.
+3. After the last run of that test (or if the run stops for any reason), set the test back to its
+   values in `viewports.json`: `viewport_id` = its own value, or `null_fields=["viewportId"]` when it was
+   `null` (`null_fields` takes the server's field name, `viewportId`; `viewport_id` there is ignored
+   without an error), and its own `status` if the patch changed it. Check both with `get_test_case`. A
+   test left at a phone size is a bug in the run: say so.
 
 ### API checks
 
@@ -206,15 +208,22 @@ Before the first billable call of an item in full mode, print the estimate for t
 (the table in [credits.md](credits.md)). With `n` acceptance tests, `e` edge tests, `b` other
 browsers and `a` API tests:
 
+Budget **2 credits per run** for the extra phases. The unit (`run_steps.web`) counts the steps a run
+executes, the sign-in prerequisite included: in our 18 Dec run, a generated test with a sign-in
+prerequisite was billed 2 per run on every browser and screen size, and 1 only on some first Chrome
+runs.
+
 | Phase | Extra credits for one item |
 |---|---|
-| `wrong_input` | `e` runs (the generation is the same call) |
-| `browsers` | `n × b` |
-| `screen_sizes` | `n × 2` |
-| `api` | `a` |
+| `wrong_input` | `2 × e` (the generation is the same call) |
+| `browsers` | `2 × n × b` |
+| `screen_sizes` | `2 × n × 2` |
+| `api` | `a` (API tests have no browser sign-in) |
 
-Example: 4 acceptance tests, 3 edge tests, 3 other browsers, 2 API tests = 3 + 12 + 8 + 2 = 25 more
-credits than standard, before any fix round.
+Example: 4 acceptance tests, 3 edge tests, 3 other browsers, 2 API tests = 6 + 24 + 16 + 2 = 48 more
+credits than standard, before any fix round or re-run. Measured on 18 Dec: one item with 3
+acceptance, 4 edge and 1 API test, 3 other browsers and 2 sizes cost 71 credits in all (20 of them the
+generation), against 24 for one test in standard mode.
 
 If the item's estimate goes past `credits.ceiling_per_item`, or the run's past
 `credits.ceiling_per_session`, ask before the item starts, in two or three lines: what it would cost,

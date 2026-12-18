@@ -124,7 +124,7 @@ the real app, and a person merges. Options live in `.contextqa/factory.json` in 
   Chrome. Bugs are reproduced before the fix and checked after it.
 - **Full**: standard, plus wrong input and edge cases, the same tests on the other browsers your plan
   offers (Firefox, Safari, Edge), at a phone and a tablet screen size, and API tests for items that
-  change an API. It costs more credits (about 25 more for an item with 4 tests); the factory shows the
+  change an API. It costs more credits (about 50 more for an item with 4 tests); the factory shows the
   estimate and asks before going past your credit ceiling. Say "Run the ContextQA factory on ABC-12
   with full testing" to use it once.
 
