@@ -1,7 +1,7 @@
 interface:
   display_name: "ContextQA factory"
-  short_description: "From one sentence to a change proven in a real browser"
-  default_prompt: "Fix this with ContextQA and show me the proof."
+  short_description: "From one sentence to a tested change"
+  default_prompt: "Fix this with ContextQA."
 policy:
   allow_implicit_invocation: true
 dependencies:

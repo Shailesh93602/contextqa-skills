@@ -70,6 +70,9 @@ Group by, in order:
 
 Cap at 5 clusters; the rest go in `MISC`.
 
+The app changed since the last green run → most of the red may be screens that changed on purpose. Judge each cluster with
+`cqa-factory` `references/red-cases.md` before anyone repairs a case.
+
 Before dispatching, sanity-check for a single environmental cause. If every
 failure is on the first step, or every one is a timeout, the answer is usually
 one thing — a missing environment variable, an expired credential, the app under

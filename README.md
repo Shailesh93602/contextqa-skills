@@ -127,16 +127,17 @@ claude plugin install contextai@contextqa
 | **`cqa-integrations`** | Connect GitHub, GitLab, Slack, Linear or Jira; work out why a connection says "connected" and does nothing; choose the Slack channel for notifications. |
 | **`cqa-tunnel`** | The app under test only runs locally. Publish `localhost` as an HTTPS URL the runners can reach, wire it into an environment, and optionally host a browser inside the network. |
 
-**The AI Software Factory.** The coding agent writes the code, ContextQA writes and runs the tests on
-the real app, and a person merges. Options live in `.contextqa/factory.json` in your repo.
+**The AI Software Factory.** The coding agent writes the code and tests it in your repo. ContextQA keeps a
+few cases on the finished build that check later versions, and a person merges. Options live in
+`.contextqa/factory.json` in your repo; the factory also works without that file.
 
 | Skill | Use when |
 |---|---|
 | **`cqa-factory-setup`** | Set the factory up in a repo, or change its options. Reads the repo first (Node, Java or Python version, package manager, lint, types, tests, Sonar), then you take the recommended settings or choose group by group: the checks that must pass, good-practice skills, steps, approvals, credit ceiling, testing mode, ContextQA environment. Checks your ContextQA account read-only and writes `.contextqa/factory.json`. |
-| **`cqa-factory`** | Run the factory on a backlog (ticket ids or `.contextqa/backlog.md`): every item through the stages below, with a credit ledger, per-item stop rules and a board. Starts when you ask for it by name, or ask in plain words for something to be fixed or built and tested with ContextQA; nothing is built or paid for before your "go". |
-| **`cqa-spec-to-tests`** | Turn a request into numbered acceptance criteria, have ContextQA generate tests from them before any code is written, keep the ones that check a criterion, and group them into a suite and plan. |
-| **`cqa-build`** | Build one item: the smallest change on a new branch, the repo's own checks, a build ContextQA can reach, a second-agent review, and a push or PR only if the options allow. |
-| **`cqa-run-and-verify`** | Run an item's tests on the real build, read the evidence for each failure, tell an app bug from a test or environment problem, fix the app in capped rounds, and report pass or fail per criterion. Never changes what a test checks. |
+| **`cqa-factory`** | Take a bug, a feature or a backlog from one sentence to a tested change. One short page for the agent: build with local browser tests, try to break it, one review for medium and large items, then a few ContextQA cases on the finished build and an 8-line receipt. Also judges saved cases that went red after an app change. Nothing is built or paid for before your "go". |
+| **`cqa-spec-to-tests`** | Full testing: turn a request into numbered acceptance criteria, have ContextQA generate tests from them before any code is written, keep the ones that check a criterion, and group them into a suite and plan. |
+| **`cqa-build`** | Full testing: build one item: the smallest change on a new branch, the repo's own checks, a build ContextQA can reach, a second-agent review, and a push or PR only if the options allow. |
+| **`cqa-run-and-verify`** | Full testing: run an item's tests on the real build, read the evidence for each failure, tell an app bug from a test or environment problem, fix the app in capped rounds, and report pass or fail per criterion. Never changes what a test checks. |
 | **`cqa-pr-impact-loop`** | For a pull request: the existing tests the change could break, run on the PR's own build, with failures fixed in capped rounds. "0 impacted" means nothing to run, never "safe". |
 | **`cqa-bug-loop`** | One bug from report to verified fix: reproduce it on the real app before touching code, fix it from the evidence, re-run the regression test on the fixed build, and update the ticket only if allowed. |
 | **`cqa-release-scorecard`** | After a person merges: re-run the finished items' tests once on the base branch or release environment, then a scorecard that opens with a GO / NO-GO recommendation, with a row per item, evidence links and what was not covered. |
@@ -147,13 +148,16 @@ tests, Sonar, secret scan) must pass before an item is done, which only report, 
 also copy short practice skills into your repo, all or only the ones you pick: git, code style, tests, Sonar,
 security and coding. Your repo's own rules always win over them.
 
-**Proof, not promises.** A bug's test first runs on the old build, where it must fail. A corrected test step is written down with its
-old and new value. Full testing also compares the approved tests at the end, so a changed check is always shown. Each item ends with a short card, also in its pull
-request: what the coding agent claimed, what the real run showed before and after, and what nobody checked.
+**Proof, not promises.** A bug's test must fail on the old code first. A result counts only for the commit it ran on. Each item ends with a receipt of 8 lines: what
+was tested, what ContextQA caught ("nothing" is a normal answer) and what nobody checked. A page with before and after results, and contract and receipt files, are
+options. Full testing also compares the approved tests at the end, so a changed check is always shown.
+
+**Cases that survive a redesign.** Saved cases are short, check outcomes and not button texts, and keep one name per control. When one goes red after an app change, the
+agent first decides if the screen changed on purpose or the app is broken. A repair may change how a control is found, never what is checked.
 
 **Two testing modes.** You pick one at setup, and can change it for one run in the prompt.
 
-- **Standard** (the default): tests the ticket's acceptance criteria, up to 4 tests per item, on
+- **Standard** (the default): local tests while the agent builds, then up to 4 ContextQA cases per item on the finished build, on
   Chrome. Bugs are reproduced before the fix and checked after it.
 - **Full**: standard, plus wrong input and edge cases, the same tests on the other browsers your plan
   offers (Firefox, Safari, Edge), at a phone and a tablet screen size, and API tests for items that
@@ -172,8 +176,8 @@ left it out) or not applicable. Any failed or blocked required test makes it NO-
 blocked tests are listed apart from failed ones, so you can tell a product failure from a run that
 could not check. It is advice: a person still decides and merges.
 
-In Claude Code the plugin also adds a read-only `cqa-reviewer` subagent that `cqa-build` uses for the
-review.
+In Claude Code the plugin also adds a `cqa-reviewer` subagent for medium and large items. It reads the change and tries it in the
+running app, and is told never to change the code.
 
 ## What the MCP server's tools can do
 
@@ -237,7 +241,8 @@ Each skill auto-triggers on prompts matching its description, or name it:
 > /cqa-bug-hunter https://staging.myapp.com
 > /cqa-tunnel expose localhost:3000
 > Fix this with ContextQA: after I edit a note, the old topic stays
-> Take ABC-12, ABC-13 and ABC-15 tonight and show me the proof in the morning
+> Take ABC-12, ABC-13 and ABC-15 tonight
+> The ContextQA cases went red after the redesign: which are real bugs?
 > /cqa-factory ABC-12 ABC-13
 > /cqa-factory ABC-14 with full testing
 ```

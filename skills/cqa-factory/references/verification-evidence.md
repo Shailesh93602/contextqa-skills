@@ -1,5 +1,9 @@
 # Verification evidence
 
+The rule holds on every path: a result counts only for the build it ran on, and evidence for a candidate is not a release approval. The two **files** below are
+written in three situations: `evidence.files` is on (the "controlled release" profile), full testing, and the release check. Otherwise the full commit,
+case ids and run links in the 8-line receipt carry the same facts.
+
 ## Infrastructure retries
 
 Resolve an uncertain start using the execution ID, run list or status before doing anything that
@@ -43,8 +47,7 @@ each target a stable label. Write these files inside it:
 
 Save baseline failure and candidate replay separately for a bug. A baseline is proof only when
 the intended build is confirmed and the reported symptom was observed on the approved input.
-The release scorecard creates and checks release files separately. Reference the same recorded
-results in the proof page, and keep evidence completeness separate from human release approval.
+The release scorecard creates and checks release files separately. Keep evidence completeness separate from human release approval.
 Do not store secrets, signed links or raw customer data in the contract or receipt.
 
 The repository's offline quickstart includes example contract and receipt files.

@@ -3,23 +3,18 @@
 
 ## ContextQA software factory
 
-This repo uses ContextQA to test what the agent builds.
+This repo uses ContextQA to keep checking what the agent builds.
 
-- Options live in `.contextqa/factory.json`: which steps run, which checks must pass, where to stop for
-  approval, the credit ceiling, the testing mode (`standard` or `full`) and the ContextQA environment. Read it before any ContextQA call.
 - A bug or a feature to build here → use the `cqa-factory` skill, also when the user asks in plain words ("fix ABC-12", "add a filter by
-  year"). It looks first, shows one card and waits for a "go": nothing is built or paid for before that. By name: Codex `$`
-  and `contextqa:cqa-factory`, Claude Code `/contextqa:cqa-factory`. The user wants it without tests → do it the ordinary way.
-- Use the runtime version this repo names (its version file, Docker image or CI), never the newest one.
-- Run the repo's own lint, type and test commands before you call a change done. Fix findings; don't
-  silence them.
-- Follow the practice skills in the folder named in `practices.folder`, when there are any.
-- Use only the ContextQA MCP server named in `mcp_server`.
-- Never change what a ContextQA test checks to make it pass. A step you wrote with a wrong locator or text may be corrected, with the
-  old and the new value written down. In a test ContextQA generated, only its data (a value it types or picks, a variable) may be
-  repaired, with the evidence written to the run folder first. Then run it again.
-- A person merges, whatever the scorecard's GO / NO-GO says. Never merge a PR or a branch. Never push to the base branch.
-- Before any billable ContextQA call, write the estimate to the run's `ledger.jsonl` and stop at the
-  ceiling.
-- Don't change the data the ContextQA environment tests against while checking by hand.
-- Never put passwords or tokens in specs, commits, PRs or the chat.
+  year"). It shows one card first and waits for a "go". By name: Codex `$` and `contextqa:cqa-factory`, Claude Code
+  `/contextqa:cqa-factory`. The user wants it without tests → do it the ordinary way.
+- Options are in `.contextqa/factory.json`: checks that must pass, where to stop for approval, credit limits, testing mode, ContextQA
+  environment. Use only the ContextQA MCP server named in `mcp_server`.
+- Use the runtime version this repo names, never the newest one. Run the repo's own lint, type and test commands before you call a
+  change done. Fix findings; don't silence them. Follow the skills in `practices.folder`, when there are any.
+- Never change what a test checks to make it pass. A red ContextQA case → decide first if the screen changed on purpose or the app is
+  broken. A repair changes only how a control is found.
+- A result counts only for the commit it ran on.
+- A person merges. Never merge, never push to the base branch.
+- Past a credit limit in the options → ask first.
+- Never put passwords or tokens in code, specs, commits, PRs or the chat.

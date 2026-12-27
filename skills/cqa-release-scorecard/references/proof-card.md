@@ -1,5 +1,7 @@
 # The proof card
 
+For full testing and the scorecard. A standard item already has its 8-line receipt (`receipt.md`): use that as its card.
+
 One small card per item. It says what the coding agent claimed, what the real run showed, and what nobody
 checked. It goes in three places: the chat when the item ends, the item's pull request, and the scorecard.
 

@@ -7,7 +7,8 @@ description: Use when a ContextQA test case or execution has failed and needs di
 
 The first question is always **"is this a product bug or a broken test?"**
 Answering it wrong wastes the whole session — you either patch working code or
-file a ticket against a stale selector.
+file a ticket against a stale selector. The app changed on purpose → `cqa-factory` `references/red-cases.md` has the judging
+table and what a repair may change.
 
 Cap fix attempts at 3. Never loop.
 

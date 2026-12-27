@@ -8,7 +8,7 @@ description: Run an item's ContextQA tests on the real build, wait for the resul
 Input: the item's test plan (or test cases) from `cqa-spec-to-tests`, and a build that the
 environment URL serves (`cqa-build`, section 4). Options: `limits.*`, credit ceiling, `environment.*`.
 
-Plain-step cases you wrote yourself on the fast path: `cqa-factory` `references/fast-path.md`, section 7, is all you need.
+Plain-step cases you wrote yourself in standard testing: `cqa-factory` `references/cases.md` is all you need. A saved case that went red after an app change: `cqa-factory` `references/red-cases.md`.
 
 ## 1. Before the first run
 
@@ -153,13 +153,13 @@ replace a required case result.
 
 ## 6. Full testing mode: the extra phases
 
-Only when the run's testing mode is `full` (`cqa-factory`, section 0). The phases, how each one runs,
+Only when the run's testing mode is `full` (`cqa-factory` `references/stages.md`, section 1). The phases, how each one runs,
 and which ones apply to an item are in the `cqa-factory` skill's `references/testing-modes.md`. Here:
 
 1. The item's edge and API tests may run with its acceptance tests on Chrome. Other browsers and
    screen sizes start only when the acceptance tests pass on Chrome. Still red after the last round →
    the phases not yet run are `blocked` (acceptance tests failed).
-2. Check the credit estimate for the phases first (`cqa-factory`, section 4, "Full mode").
+2. Check the credit estimate for the phases first (`cqa-factory` `references/stages.md`, section 3).
 3. Run each phase's cases with `execute_test_case`: `browser` for other browsers; a `viewport_id`
    patch, run, and patch back for screen sizes (keep `viewports.json` first, and always restore);
    the item's edge and API tests as they are. `limits.parallel_runs` at a time when the cases only

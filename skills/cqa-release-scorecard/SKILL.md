@@ -19,7 +19,8 @@ the end of a factory run with nothing merged → write the scorecard with "Relea
    With `tunnel`, check out `git.base_branch` and rebuild in an appropriate worktree. Check the
    served deployment revision against the intended release SHA before executing. Missing, stale or
    changed deployment evidence holds the release verdict. Keep candidate and release results separate.
-2. Count the cases: every test of every `done` item, plus each fixed bug's regression test. In full
+2. A standard item's commit and case ids are in `receipt.md` in the run folder. Read it, and never change it: it is
+   about the candidate, this check is about the release. Count the cases: every test of every `done` item, plus each fixed bug's regression test. In full
    mode, the phase cases too, each on the browser or screen size it ran on in the factory run.
    Check the credit ceiling. Not enough left → run the bug regression tests first, then features in
    backlog order, and list what did not run.
@@ -36,7 +37,7 @@ Write `.contextqa/runs/<run>/scorecard.md` and print it. Build it from system da
 the session said along the way:
 - Test results: read them again now (`get_test_case_results` or `get_test_plan_execution_status`
   per result or execution id). Count passed and failed from those answers.
-- Credits used: this run's `usage` rows (`cqa-factory`, section 4, step 7). Credits left:
+- Credits used: this run's `usage` rows (`cqa-factory` `references/stages.md`, section 3). Credits left:
   `get_credit_usage` `action="balance"`, read now. Cost per run: those rows divided by the runs they
   cover. Not the owner → "estimate" from the ledger, and "unknown" for credits left.
 - Every number carries its source (result id, ledger rows, balance read at <time>). A number you
@@ -54,7 +55,7 @@ repo's own tests in the item's diff: a test deleted, skipped or made weaker.
 | The run saved what an AI step did, and the step's instruction is the same | Name it. The test counts |
 | Anything else: a check changed, a step gone, a repo test made weaker | The test is `blocked: changed after approval`, and the change is shown. A person can approve it |
 
-No `tests-approved.json` (an older run) → "not compared".
+No `tests-approved.json` (standard testing, or an older run) → "not compared", but still look at the diff.
 
 ### The proof cards
 
@@ -92,7 +93,7 @@ One row per item:
 
 | Column | From |
 |---|---|
-| Item, type, title | the board |
+| Item, type, title | the board, or the item's receipt |
 | Spec | number of criteria; vague lines flagged |
 | Tests | kept / generated; criteria with no test; how many failed on the old code, as they should; unchanged since approval, or what changed |
 | Run on the build | the build's commit; per criterion: passed / failed / blocked, with run link or reason |

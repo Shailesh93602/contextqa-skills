@@ -44,11 +44,10 @@ agent in the org for the same days. Never report them as this run's spend. Inste
 3. If other work in the org overlaps (more rows than this run's calls explain), say the figure is an
    upper bound and give the ledger estimate next to it.
 
-## What an item costs on the fast path
+## What an item costs on the main path
 
-A bug with one 20-step case: 2 runs (old build, new build) = about 10 credits, less the refund for the old build's steps
-after the failure. A medium feature with 3 cases of 16 steps: about 12 for one round. Plain steps cost more credits
-than one AI step and save minutes and model cost. Fewer, fuller cases with a shared sign-in keep the count down.
+Cases run once, on the finished build. One case of 10 steps with a 5-step sign-in: 15 ÷ 4, so 4 credits. Three of them: about 12. Add the older cases
+that run with them, and one more run for each case that is red.
 
 ## Example (generated tests)
 

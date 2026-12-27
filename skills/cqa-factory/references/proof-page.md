@@ -1,5 +1,7 @@
 # The proof page
 
+Only when the user asks for it, or `evidence.proof_page` is on. The receipt is enough otherwise.
+
 One page per run with the request, evidence links for the checks that ran, and what nobody checked.
 The report renders offline. If the user approves recording export, up to 25 MB can be embedded. Above
 that, the page goes together with its `media` folder. Review and redact artifacts before sharing.
@@ -41,8 +43,8 @@ result links to its run, so anyone can compare.
    "11761": {"result": "SUCCESS", "passed_steps": 22, "total_steps": 22, "url": "...", "recording": "...", "build": "d78616a0"}}}
 ```
 
-- `type`: `bug`, `feature` or `enhancement`. A bug needs a run that failed at the symptom on the old build; a run that stopped at the sign-in or never
-  started did not show the bug, so don't list it as `before_run`.
+- `type`: `bug`, `feature` or `enhancement`. A bug needs a check that failed at the symptom before the change: a local test (`"by": "local", "before": "failed", "result": "passed"`), or a
+  ContextQA run on the old build (`before_run`). A run that stopped at the sign-in or never started did not show the bug.
 - `status`: `done`, `needs_person` or `not_done`; the last two with `reason`, in one sentence the user can act on.
 - `build`: the commit the address served during that run. `commit`: the finished commit. They must match for the last runs.
 - `by`: `contextqa`, `unit`, `local`, or `none` when nobody checked it.

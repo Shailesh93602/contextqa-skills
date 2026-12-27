@@ -7,16 +7,29 @@ them.
 
 ## Unreleased
 
+### Changed
+- **The factory's normal path is now one short page.** The agent reads `cqa-factory` and, at the end, `references/cases.md`: about 2,300 words together. Everything
+  else is opened only when a named situation comes up. `fast-path.md`, `go-card.md` and `guards.md` are gone; what was needed from them is on the two pages.
+- While building, the agent works with local browser tests in the repo, written once. ContextQA runs once, on the finished commit, with a few cases worth keeping.
+- "Try to break it": before the review the agent tries situations nobody asked about, picked by the type of change.
+- The second-agent review is for medium and large items, once. The reviewer now also tries its suspicions in the running app. Fixes are checked by tests, not by a second review.
+- Saved cases are written to live longer: one outcome per case, no control names in custom code, one name and one locator per control, checks on outcomes and not on wording.
+- A red case is judged first ("changed on purpose" or "app bug") and repaired second. A repair may change how a control is found, never what is checked.
+- A tunnel gets one quick check and one restart. After that the ContextQA step is reported as blocked.
+- The receipt has 8 lines. The proof page (`evidence.proof_page`) and the contract and receipt files (`evidence.files`) are options, off by default. Full testing and the
+  release check still write the files. A result still counts only for the commit it ran on, and a candidate receipt is still not a release approval.
+
 ### Added
 - **Say it in one sentence.** The factory starts from plain words ("fix this with ContextQA: ..."), a ticket or a screenshot, with no command and no
   setup file first. The settings it needs are found in the repo and put on the same card as the request.
 - **Look first, then one "go".** Before anything is built, run or paid for, the agent looks at the code, the existing tests, the running app and the
   address, and shows one card: what it understood, each check as "do this, see this", where, on which build, with which data, the risk and the cost.
   One "go" covers what the card shows. A backlog gets one card too, so you can say "go" and leave.
-- **A proof page.** Every run ends with one page linking the before and after results, the checks that ran and the gaps. Recording export
+- **A proof page**, as an option: one page linking the before and after results, the checks that ran and the gaps. Recording export
   is opt-in. A script decides "Done" from the run results; a failed step, a run of another build, or a bug that was never seen makes it "Not proven".
 - **Secure Factory quickstart.** A read-only setup doctor and an offline example show how evidence from a stale build puts verification on hold.
-  Factory stages write a reviewed contract before execution and a receipt from actual results afterwards, with separate candidate and release evidence.
+  Full testing, controlled releases and the release check write a reviewed contract before execution and a receipt from actual results afterwards,
+  with separate candidate and release evidence.
 - **Tests that guard the next change.** Tests of finished items are remembered with the files they protect. The next item runs the ones it could
   break, and reports it when something that worked stopped working.
 
@@ -32,11 +45,8 @@ them.
 
 ### Changed
 - The second-agent review comes before the test runs, and a pass only counts for the build it ran on.
-- The factory's standard testing is now a fast path: one short guide instead of six stage skills, plain test steps
-  written from the app's code instead of AI steps, the old build tested while the agent codes, tests started
-  together, and one long wait instead of many status checks. In our own measurement the same check took 34 to 39 s instead of 295 s.
-- Work matches the item: a small fix gets one test run on the old and the new build; a large feature gets several tests
-  and a second-agent review.
+- ContextQA cases use plain test steps written from the app's code instead of AI steps. In our own measurement the same check took 34 to 39 s instead of 295 s.
+- Work matches the item: a small fix gets one ContextQA case and no second review; a large feature gets several cases and a review.
 - The factory reuses what exists: one shared sign-in, existing cases and locators, kept in `.contextqa/reuse.json`.
 - Every item ends with a short receipt that says what ContextQA caught, or "nothing", with time and credits.
 - Credit estimates corrected: plain steps cost 1 credit per 4 steps, sign-in steps included.

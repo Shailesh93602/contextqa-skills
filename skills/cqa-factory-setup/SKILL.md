@@ -1,6 +1,6 @@
 ---
 name: cqa-factory-setup
-description: Connect this repo to ContextQA for the software factory and record the customer's choices in .contextqa/factory.json. Reads the repo first (runtime versions such as Node or Java, package manager, linter, formatter, types, tests, Sonar), then offers recommended settings or asks group by group which checks must pass, optional good-practice skills, steps, approval points, credit ceiling, testing mode and test environment. Checks the account, workspace, tracker, repo enrolment and credits read-only. Use when the user says "set up the factory", "connect ContextQA", "change my factory options", "which Node version does this repo need", "add the practice skills", "lower my credit limit", or when cqa-factory finds no options file.
+description: Connect this repo to ContextQA for the software factory and record the customer's choices in .contextqa/factory.json. Reads the repo first (runtime versions such as Node or Java, package manager, linter, formatter, types, tests, Sonar), then offers recommended settings or asks group by group which checks must pass, optional good-practice skills, steps, approval points, credit ceiling, testing mode and test environment. Checks the account, workspace, tracker, repo enrolment and credits read-only. Use when the user says "set up the factory", "connect ContextQA", "change my factory options", "which Node version does this repo need", "add the practice skills", "lower my credit limit". cqa-factory also works without it.
 ---
 
 # Factory setup: connect, check, choose
@@ -9,25 +9,13 @@ Read-only until the user has answered. Change nothing in ContextQA without the u
 At the end, write `.contextqa/factory.json` (keys and defaults: the `cqa-factory` skill,
 `references/options.md`).
 
-## 0. Quick start: the user has a request and no options file
+## 0. A request, and no options file
 
-Called by `cqa-factory`. Ask nothing about options. Do section 1, checks 1, 3 and 7 of section 2, and section 2a, read-only. Then hand
-these lines to the request's card (`cqa-factory` `references/go-card.md`, section 5), each with its reason:
+`cqa-factory` works without this skill and without the file. Come here only when the user wants to keep settings. Then ask nothing that the repo or the account answers: do sections 1 and
+2a and checks 1, 3 and 7 of section 2, and show one list with the "Recommended" choice of section 3: no push, no PR, every approval `ask`, standard testing, the default credit limits. After the OK
+write the file on this machine only (section 4), or share it with the team when the user says so. Shared → on a branch of its own, never on the item's branch.
 
-- the workspace and the environment. None fits, or it has no address this repo's app answers on → the change you propose (a tunnel, a new environment);
-- the sign-in: the profile, or "one shared sign-in case"; a missing password → the link where the user enters it, never the chat;
-- the runtime version and the checks that must pass, from the repo's own files;
-- where the options are kept: "only on this machine" (the default), or shared with the team when the user says so. Don't ask it as a question;
-- the note (`assets/AGENTS.md.snippet`). Reason: "so that next time a plain sentence is enough". Without it an agent sometimes does the work
-  without the factory. Only on this machine → Claude Code reads it from `CLAUDE.local.md`; exclude that file from git too. Another agent has no
-  such file → no note, and say that `cqa-factory` starts it by name. Shared → in the repo's `AGENTS.md`, and `CLAUDE.md` for Claude Code.
-  The note is there already → no line.
-
-Everything else is the "Recommended" choice of section 3 with its fixed limits: no push, no PR, every approval `ask`, credit ceilings
-at the defaults, standard testing. After the "go", write the file (section 4, step 1, and step 3 without its question) and add the note at the end of what is there. Shared →
-both in one commit on a branch of their own, never on the item's branch. In the end say one line: "Change any of this with
-'change my factory options'."
-Not connected, or the wrong workspace → that comes first, before the card.
+Offer the note in `assets/AGENTS.md.snippet`: it makes a plain sentence start the factory next time. Only on this machine → `CLAUDE.local.md` for Claude Code, excluded from git too.
 
 ## 1. Is the ContextQA MCP server connected?
 
@@ -72,7 +60,7 @@ Run these and keep the answers for the summary.
    case is the workspace case named "Sign in to <app host>" with tag `auth-agent`: find it with
    `get_test_cases` `query="name:Sign in to*"` and check the tag and host with `get_test_case`.
    Record both ids. SSO, MFA or a captcha → a person finishes the sign-in in the profile's UI link.
-   A `tunnel` address changes on every restart → no profile: the fast path makes one shared sign-in case of plain steps.
+   A `tunnel` address changes on every restart → no profile: the factory writes one shared sign-in case of plain steps.
    **Is the password there?** The environment needs a password variable for the test user. Missing, but another
    environment of this workspace has it → offer `manage_environment` `action="copy_variables"` (nobody sees the value; an
    `env_change`). Nowhere → give the user the link from `get_secret_entry_link` with the org, environment and variable name,
@@ -128,9 +116,8 @@ The repo's own files decide how its code is built and checked. Read them before 
 
 Name the starting profile when it helps set scope: **bug fix** for a failing baseline and replay,
 **feature** for approved criteria and candidate proof, or **controlled release** for the additional
-required CI and security checks and a named approver. Use the options below and show the proposed
-configuration before writing it. The quick-start card can confirm both the setup and the visible
-task scope with one approval.
+required CI and security checks, `evidence.files` on, and a named approver. Use the options below and show the proposed
+configuration before writing it.
 
 Ask one thing first:
 
@@ -209,7 +196,7 @@ Nobody is forced. Show the list, recommend, and let the user take all, some or n
   backend). Show the list, and ask which ones matter and how to check each without cost or side effects. Ask how to read the server's log for the last
   minutes: a file, a command, or no access. Write names and commands to `environment.services` and `environment.logs`; never a key or a token.
   None, or the user skips it → leave them empty: the factory then looks at the code per item.
-- **Sign-in**: the auth profile from check 7 (tests start signed in in about 10 s), or none (the fast path makes one
+- **Sign-in**: the auth profile from check 7 (tests start signed in in about 10 s), or none (the factory writes one
   shared sign-in case of plain steps, about 12 s; generated tests keep the AI login the generation writes, about 2 to 2.5 min per test).
 - **Tracker** and its re-validation status.
 
@@ -217,7 +204,8 @@ Nobody is forced. Show the list, recommend, and let the user take all, some or n
 - **Steps**: spec, tests, build, run, bug reproduction, verify, PR impact, scorecard. All on, except
   PR impact when the repo is not enrolled.
 - **Testing mode**: `standard` (default) or `full`. Say it in plain words:
-  - standard: tests the ticket's acceptance criteria, up to 4 tests per item, on Chrome;
+  - standard: tests on this machine while building, then a few ContextQA cases on the finished build (1 to 4 per item, on
+    Chrome) that also check later versions;
   - full: also wrong input and edge cases, the other browsers this org offers (from check 11), phone
     and tablet screen sizes, and API checks for items that change an API. It costs more credits: about
     50 more for an item with 4 tests (the table in `cqa-factory` `references/testing-modes.md`);
@@ -230,6 +218,8 @@ Nobody is forced. Show the list, recommend, and let the user take all, some or n
   not offered. One that rarely applies here (`api` in a repo with no API) → say so.
   The user picks full → work out the credits for an item with 4 tests and the chosen phases, and propose
   an item ceiling (group G) that fits it. The default of 40 does not.
+- **Records** (`evidence`): the 8-line receipt is always written. Off by default: a page with before and after results
+  (`proof_page`), and contract and receipt files per item (`files`). Offer them only when the user asks for more proof.
 
 ### F. Approvals and git
 - Stop and ask before: the spec, the tests to keep, a push or PR, a ticket update. Each is `ask` or

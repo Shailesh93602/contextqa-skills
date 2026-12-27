@@ -5,8 +5,8 @@ description: Turn a feature request or ticket into numbered acceptance criteria,
 
 # Spec → requirements → ContextQA tests
 
-**Standard testing does not use this skill**: it writes plain steps itself (`cqa-factory`
-`references/fast-path.md`), which run 4 to 5 times faster. Use this one for full testing, when the user asks for generated
+**Standard testing does not use this skill**: it tests locally and writes a few plain-step cases itself (`cqa-factory`
+`references/cases.md`). Use this one for full testing, when the user asks for generated
 tests, or when you cannot read the app's code.
 
 Goal: every acceptance criterion has a ContextQA test before the code is written, so "done" can be
@@ -41,7 +41,7 @@ Write `specs/<ID>.md`:
   Missing seed data is a question for the user, not a change you make: never add records to the
   environment yourself (`cqa-build`, section 3).
 
-**Full testing mode** (`cqa-factory`, section 0; details in its `references/testing-modes.md`):
+**Full testing mode** (`cqa-factory` `references/stages.md`, section 1; details in its `references/testing-modes.md`):
 - `wrong_input` in force and the item has an input → add `AC-E1` ...: for each input, what the app
   must do with an empty value, one that is too long, the wrong format, and the boundary values.
 - `api` in force and the item adds or changes an HTTP endpoint → add `AC-A1` ...: method, path,
@@ -74,7 +74,7 @@ Check the credit ceiling first (about 20 credits for one generation; the `cqa-fa
        prerequisite: the sign-in is added separately." Without it, "Sign in as the test user from the
        environment."
      - the Testability lines: which existing data to use, and how each value is entered.
-     - what you found when you looked (`cqa-factory` `references/go-card.md`, section 1), under the heading "What we know about the app": the
+     - what you found when you looked (`cqa-factory`, section 1), under the heading "What we know about the app": the
        address every test opens and that it is this change's build, the role to use, the exact screen texts, and the names of existing tests that already
        cover something, with "don't write these again". Generation does not look at any of this itself. The tool has an
        `additional_context` input → put this part there instead.

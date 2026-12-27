@@ -5,11 +5,11 @@ The factory has two testing modes. The user picks one at setup (`testing.mode` i
 
 | Mode | What it tests | Cost |
 |---|---|---|
-| `standard` (default) | The ticket's acceptance criteria: up to `limits.max_tests_per_item` tests per item, on Chrome. Bugs: reproduce before the fix, verify after. PR impact when it is on. | About 25 credits for one test, about 40 for four (each new test also runs once on the old code) |
+| `standard` (default) | The ticket's acceptance criteria: up to `limits.max_tests_per_item` tests per item, on Chrome. Bugs: seen failing in a local test before the fix. PR impact when it is on. | About 4 credits for each case of 10 to 12 steps with a sign-in |
 | `full` | Everything in `standard`, then the extra phases below, on the same build | More credits per item (see "Credits") |
 
-A file with no `testing` key is `standard`. An older file still works. Standard testing now takes the fast path: the agent writes plain steps itself, where
-ContextQA used to generate the tests. To get generated tests, ask for them, or use full testing.
+A file with no `testing` key is `standard`. An older file still works. In standard testing the agent tests on its own machine and
+writes a few plain-step cases at the end (`cqa-factory`). To get generated tests, ask for them, or use full testing.
 
 ## Phases in full mode
 
@@ -87,10 +87,9 @@ the failed ones, so a reader sees at once whether the product failed or the run 
 
 ### Which tests are required
 
-- standard: every acceptance-criterion test of every item; for a bug, the reproduction (failed before
-  the fix, for the reported reason) and the verify (passed after it); the impacted tests of the PR
-  impact stage when it is on.
-- full: all of the above, plus every test of every phase in force for an item it applies to.
+- standard: every check of the item's card (local test or ContextQA case) and every ContextQA case saved for it; for a bug, the test that
+  failed before the fix, for the reported reason, and passed after it; the impacted tests of the PR impact stage when it is on.
+- full: a ContextQA test for every acceptance criterion, a bug's reproduction and its verify in ContextQA, the impacted tests, plus every test of every phase in force for an item it applies to.
 
 In both modes, each check set to `required` in `quality` (lint, types, unit tests, Sonar and so on) counts
 like a required test: it passed on the item's last commit, or it is `failed` or `blocked`. A problem that was
@@ -216,7 +215,7 @@ a failure; read its evidence like any other.
 
 ## Credits
 
-Both modes run each acceptance test once on the old code: about `2 × n` credits for an item with `n` tests
+Full mode runs each acceptance test once on the old code: about `2 × n` credits for an item with `n` tests
 (`cqa-run-and-verify`, section 1b). Count it in the item's estimate.
 
 Before the first billable call of an item in full mode, print the estimate for the item, by phase
