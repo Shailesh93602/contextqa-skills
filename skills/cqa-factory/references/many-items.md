@@ -50,7 +50,7 @@ This is what makes the word "ready" true. Do it even when every item was green.
 
 1. The repo's full tests, lint and types. Every test this run added.
 2. **A fresh pair of eyes:** start `cqa-reviewer` for a "second look" with the user's texts of all ready items, the address of the running release branch, how to sign in (never the password in the text) and a temporary
-   folder. Give it no reports and no list of what you checked. It uses the app like a user and says for each item: works, doesn't work, or can't tell. No subagents → do that pass yourself, from the texts only.
+   folder. Give it no branch, no diff, no reports and no list of what you checked: with those it reviews your code and not the user's request. It uses the app like a user and says for each item: works, doesn't work, or can't tell. No subagents → do that pass yourself, from the texts only.
 3. Fix what is real, each with a test, and run steps 1 and 2 again for what the fix can reach. Can't fix it within `limits.fix_rounds` → take the item out (`git revert -m 1 <merge commit>`), status `not done`, and run
    the tests again.
 4. ContextQA, once, on this commit ([cases.md](cases.md)): one case for each ready item that has a screen, the thing that would hurt most if it broke. Over the credit limit → the most harmful ones first, and
