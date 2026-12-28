@@ -1,6 +1,6 @@
 ---
 name: cqa-bug-loop
-description: Take one bug from report to verified fix with ContextQA - reproduce it on the real app before touching code, fix it from the reproduction's evidence, re-run the saved regression test on the fixed build, and update the ticket only if the options allow. Works from a tracker ticket or from a customer's own words. Use as the bug stage of cqa-factory, or when the user says "reproduce and fix ABC-123", "ship this bug", or pastes a customer bug report.
+description: Take one bug from report to verified fix with ContextQA - reproduce it on the real app before touching code, fix it from the reproduction's evidence, re-run the saved regression test on the fixed build, and update the ticket only if the options allow. Works from a tracker ticket or from a customer's own words. Use for the bug stage of cqa-factory with full testing, or when the user says "reproduce and fix ABC-123", "ship this bug", or pastes a customer bug report.
 ---
 
 # Bug: reproduce → fix → verify
@@ -9,9 +9,8 @@ The reproduction is the spec. Its failed step, expected vs actual, and evidence 
 means. Options: `steps.bug_repro`, `steps.build`, `steps.verify`, `tracker.*`,
 `approvals.ticket_write`, credit ceiling.
 
-**No tracker, or no need to write on the ticket?** The fast path is quicker: one plain-step case, run on the old and
-the new build (`cqa-factory` `references/fast-path.md`, section 4). This skill is for reproductions ContextQA makes from the ticket,
-for reports you cannot turn into exact steps, and for apps whose code you cannot read.
+**No need to write on the ticket, and you have the code?** Use `cqa-factory`: it sees the bug fail in a local test, which is quicker. This skill is for reproductions ContextQA
+makes from the ticket, for reports you cannot turn into exact steps, and for apps whose code you cannot read.
 
 ## 1. Reproduce (before any code change)
 
@@ -60,7 +59,7 @@ Pick the path by where the bug lives.
    URL) instead of the environment's URL parameter, a later re-run after the URL changes tests a dead
    site. That is a product gap: report it in the scorecard. The URL is a value, so you may repair it
    to the environment's URL parameter (`cqa-run-and-verify`, section 3b); change nothing else.
-5. Note the test user's data the bug touches before the verify (`cqa-factory`, section 6): a verify that
+5. Note the test user's data the bug touches before the verify (`cqa-factory` `references/stages.md`, section 5): a verify that
    saves a form changes it.
 
 Read the verdict. A "reproduced" label is not proof on its own. Before you go on, read the failed
@@ -99,7 +98,7 @@ feature is not a fix; only the user can choose that. Never change the data the e
   passing candidate as a regression check only. Save candidate evidence via `cqa-factory`
   `references/verification-evidence.md`.
 - The verify needs this branch's build at the environment URL. With one tunnel, it waits until the
-  other item's run ends; build in a `git worktree` meanwhile (`cqa-factory`, section 2).
+  other item's run ends; build in a `git worktree` meanwhile (`cqa-factory` `references/stages.md`, section 7).
 - `verify_bug_fix` with the regression `test_case_id` (check the credit ceiling first).
   Wait with `get_execution_status`; reconcile any ambiguous start before a second request.
 - Passed → the fix works on this build. Failed → read `investigate_failure` and go back to step 2.

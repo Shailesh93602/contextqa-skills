@@ -22,6 +22,13 @@ test('every guide a factory skill links to exists', () => {
   });
 });
 
+test('the main path stays short: what an agent reads for one normal item', () => {
+  const words = ['SKILL.md', 'references/cases.md']
+    .flatMap((f) => fs.readFileSync(path.join(skills, 'cqa-factory', f), 'utf8').split(/\s+/))
+    .filter((w) => /[a-z0-9]/i.test(w)).length;
+  assert.ok(words <= 2500, words + ' words: move text to a file that is read only when it is needed');
+});
+
 test('an agent may start the factory from the user\'s own words', () => {
   assert.ok(!/^disable-model-invocation: true$/m.test(fs.readFileSync(path.join(skills, 'cqa-factory', 'SKILL.md'), 'utf8').split('\n---\n')[0]));
   assert.match(fs.readFileSync(path.join(skills, 'cqa-factory', 'agents', 'openai.yaml'), 'utf8'), /allow_implicit_invocation: true/);

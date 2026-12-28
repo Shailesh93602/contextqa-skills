@@ -1,11 +1,11 @@
 # Behind the page: services, logs, late work, APIs
 
-Read this when the item changes server code, or a flow that calls another service (AI, storage, mail, a queue, another
-backend). A page can say "Saved" while the work behind it failed. These four checks find that.
+Read this when the changed flow calls another service (AI, storage, mail, a queue, another backend), goes on working after the
+save, or has no screen. A page can say "Saved" while the work behind it failed. These four checks find that.
 
 ## 1. The services this build calls
 
-Before the first run, list each service the changed flow calls: from `environment.services`, else from the code and the
+Before you test, list each service the changed flow calls: from `environment.services`, else from the code and the
 app's settings. For each one, find out if it **accepts what this build will send**, not only that it is up:
 
 - the address this build is set to use is the right one for this environment;
@@ -20,7 +20,7 @@ goes to the user with the service's own words. Not possible to check → say so 
 
 ## 2. The server log, after a pass too
 
-Note the time before each round starts. When the round ends, read the server's log **from that time only**, whatever the result:
+Note the time before a test run starts, local or ContextQA. When it ends, read the server's log **from that time only**, whatever the result:
 `environment.logs`, else the output of the server you started. Look for errors, warnings about refused calls, failed background
 work and stack traces.
 

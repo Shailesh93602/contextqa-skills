@@ -1,9 +1,11 @@
 ---
 name: cqa-build
-description: Build one factory item - make the smallest code change that meets its spec on a new branch, run the repo's own checks, make the build reachable at the ContextQA environment URL, get a second-agent review, and push or open a PR only if the options allow. Use as the build stage of cqa-factory, or when the user says "build ABC-200 for the factory" or "implement this spec so ContextQA can test it".
+description: Build one factory item - make the smallest code change that meets its spec on a new branch, run the repo's own checks, make the build reachable at the ContextQA environment URL, get a second-agent review, and push or open a PR only if the options allow. Use as the build stage of cqa-factory with full testing, or when the user says "build ABC-200 for the factory" or "implement this spec so ContextQA can test it".
 ---
 
 # Build stage
+
+One normal item in standard testing → `cqa-factory` has everything on its own page. This skill is for the stage path and for building without the rest of the factory.
 
 Input: `specs/<ID>.md` (or a reproduced bug from `cqa-bug-loop`). No spec file yet → write the criteria first
 (`cqa-spec-to-tests`, section 2). Outside a factory run, make a run folder like the factory's
@@ -38,7 +40,7 @@ them. Options from
 - For a bug: no code change until the reproduction has a verdict (`cqa-bug-loop`, section 1). Then say
   which file and line causes it, and only then change it.
 - Never remove or loosen a check the server does on its input or on who is calling, to make something work.
-  The item seems to need it → `needs human` (`cqa-factory`, section 5).
+  The item seems to need it → `needs human` (`cqa-factory` `references/stages.md`, section 4).
 - A new dependency: only when the repo has nothing for the job. A package that runs a script on install, or a
   script from the internet, needs a person's OK first.
 
@@ -69,7 +71,7 @@ ContextQA tests what the environment URL serves. Check `environment.app_url_from
 
 - `tunnel`: rebuild or restart the local app so the tunnel serves this branch. Open the URL once and
   check it answers before any test runs.
-- `preview`: push the branch (only if `git.push` is true, or the user's "go" was for a card that names this push) and wait for its preview URL to answer. Point
+- `preview`: push the branch (only if the user's "go" was for a card that names this push, or `git.push` is true and `approvals.push_and_pr` is `auto`) and wait for its preview URL to answer. Point
   the run at that URL; changing the environment's URL is an `env_change` approval.
 - `fixed`: the shared URL does not serve this branch. Say so. Skip `cqa-run-and-verify` for this item
   and rely on PR impact or the release check.
@@ -88,8 +90,9 @@ Never switch branches or rebuild while a ContextQA run is in progress. It would 
 
 ## 5. Review
 
-**Before the new build is served and tested**, not after: a mistake found here costs no second test round.
+**Medium and large items, once** (sizes: `cqa-factory`, section 0), before the new build is served and tested: a mistake found here costs no second test round.
 Commit on the branch first (section 6, the first two points): the reviewer reads only what is committed. Fixes get their own commit.
+The fixes are checked by tests, not by a second review. Before the review, try to break the change yourself (`cqa-factory`, section 4).
 Ask a second agent to review the diff against the spec. In Claude Code, use the plugin's `cqa-reviewer`
 subagent. In Codex, start a subagent with the same instructions. Without subagents, do the review
 yourself in a separate pass. The reviewer answers one of:

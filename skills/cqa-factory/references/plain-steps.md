@@ -1,51 +1,25 @@
-# Plain (typed) web steps in one call
+# Every plain step, and what goes wrong
 
-Tested on 24 Dec 2026: 52 steps, one of each main action in this format, passed in one run. Lines marked † come from
-the product's code and were not run.
+Read this when [cases.md](cases.md) does not have the step you need, or a step saves and then fails for a reason you don't see. Tested on 24 Dec 2026: 52 steps, one of each main action in
+this format, passed in one run. Lines marked † come from the product's code and were not run.
 
 ## 1. Rules
 
-1. Send all steps in one `manage_test_step action="bulk_create"` call. List order is run order; `position` can be left out.
-2. Take ids from `list_natural_text_actions`. They can differ between installs.
-3. Every step needs `actionName`, `naturalTextActionId`, `action` (the text) and `event`.
-4. The runner uses `event`, not the text. Keep the two the same.
-5. `event.customEvent` repeats `actionName`. Without it the run shows an empty step text.
-6. Put one locator you have seen in the page or its source in `event.pwLocator`. Never invent one.
-7. Use only `<span>` with `class` and `data-*` in `action`. Write `&` as `&amp;` and `<` as `&lt;` there. In `event`, write the plain character.
-8. Never send an empty `value`. See section 6.
+1. Every step needs `actionName`, `naturalTextActionId`, `action` (the text) and `event`. The runner uses `event`, not the text. Keep the two the same.
+2. The ids below can differ between installs. One is refused → `list_natural_text_actions` with `workspace_type="WebApplication"`.
+3. `event.customEvent` repeats `actionName`. Without it the run shows an empty step text.
+4. In `action` use only `<span>` with `class` and `data-*`. Write `&` as `&amp;` and `<` as `&lt;` there. In `event`, write the plain character.
+5. Never send an empty `value` (section 6).
+6. Give every action step a `metadata` text, never a check. A check must fail, not look for another element.
 
-## 2. Template
+## 2. Waiting
 
-```json
-{"action": "bulk_create", "test_case_id": 123, "create_steps": [
- {"actionName": "navigateToUrl", "naturalTextActionId": 425,
-  "action": "Navigate to <span data-key=\"test-data\" data-event-key=\"href\" class=\"test_data\">*|base_url|/login</span>",
-  "event": {"customEvent": "navigateToUrl", "href": "*|base_url|/login"}},
- {"actionName": "enter", "naturalTextActionId": 70,
-  "action": "Enter <span data-key=\"test-data\" data-event-key=\"value\" class=\"test_data\">Ann</span> in the <span data-key=\"label\" data-event-key=\"label\" class=\"element\">Name</span> field", "metadata": "Enter Ann in the Name field",
-  "event": {"customEvent": "enter", "label": "Name", "pwLocator": ["#name"], "value": "Ann"}},
- {"actionName": "click", "naturalTextActionId": 26,
-  "action": "Click on <span data-key=\"label\" data-event-key=\"label\" class=\"element\">Save</span>", "metadata": "Click on Save",
-  "event": {"customEvent": "click", "label": "Save", "pwLocator": ["[data-testid='save']"]}}
-]}
-```
+`disable_auto_wait_steps=true` on the case turns off the 2-second pause after every step. Then **you** say when a page is ready:
 
-- **Actions heal, checks do not.** Give every action step (click, enter, select ...) a `"metadata"` key next to `"action"`: the same sentence
-  without tags. If the element moves later, ContextQA finds it again from that sentence. Leave `metadata` out of `verify...` steps:
-  a check must fail, not look for another element.
-- The answer repeats every step in full, about 450 tokens each. Do not list the case again after it.
-
-## 2a. Fast and steady
-
-ContextQA waits about 2 seconds after every step. Turn that off on your own cases: `manage_test_case` `action="patch"`, `id`,
-`disable_auto_wait_steps=true`. The same 20 checks then took 34 to 39 s instead of 73 s. Without the pause **you** say when a page is ready:
-
-- **After every page open or reload that loads data, first add a check that waits for the data**: `verifyValueNotEmpty` on a field
-  the server fills, or `verifyTextPresent` for a record's name. Without it a step can type into a form that is still
-  loading, and the old and the new value end up together.
-- **After an action**, first a waiting check for its sign (the message, the new row, the closed dialog), then the checks that look **once**.
-- **A bug where something changes back a moment later**: put `think` 1 second before the check, so the test cannot pass too early.
-- A new tunnel address can fail on the first open. Check once that it answers from outside, then start the runs.
+- **After every page open or reload that loads data, first add a check that waits for the data**: `verifyValueNotEmpty` on a field the server fills, or `verifyTextPresent` for a record's name.
+  Without it a step can type into a form that is still loading.
+- **After an action**, first a waiting check for its sign (the new row, the closed dialog), then the checks that look **once**.
+- **Something changes back a moment later** → put `think` 1 second before the check, so the case cannot pass too early.
 
 ## 3. Actions
 
@@ -93,15 +67,15 @@ Chips: `[label]` is the element chip, `[value]` the test-data chip, as in the te
 | custom_step_code † | 452 | Custom step: what it does | `custom_code` | your code decides |
 
 - Read a stored value back as `$|name|`: `"source_value": "$|theme|", "target_value": "dark"`. The name must be a plain identifier, and not a word the runner uses (`page`, `test`, `context`, `expect`, `browser`, `request`).
-- `custom_step_code` puts your JavaScript into the run as it is, with Playwright's `page` and `expect`. Use it only when no plain action covers the check. It has no locator and no healing, and a syntax error can stop the whole case.
+- `custom_step_code` puts your JavaScript into the run as it is, with Playwright's `page` and `expect`. Use it only for sums and comparisons that no plain action covers. Find controls with normal steps before it: it has no healing, so a control's name, a button text or a heading inside it breaks with the next change of the screen. A syntax error can stop the whole case.
 
 ## 4. Locators
 
-Pick from the source code, first match wins: test id, then a hand-written id, then role and name, then label or placeholder, then text. Never use generated ids or class hashes.
+Pick from the source code, first match wins: test id, then a hand-written id or name, then role and name inside a named area, then label or placeholder. Text comes last: it changes most often. Never use generated ids or class hashes.
 
 All of these work: `#name`, `[data-testid='save']`, `button.big:visible`, `xpath=//button[@id='x']`, `//button[@id='x']`, `text=Save`, `role=button[name="Save"]`, `button:has-text("Save")`, `button >> nth=2`.
 
-- **Make it match one element.** With several matches, click, doubleClick, fill, check, unCheck and selectOptionByVisibleText use the first one. The verify actions, clear and selectOptionByValue fail with Playwright's `strict mode violation`. Add a parent, or `>> nth=0`.
+- **Make it match one element**, today and later: name the area it is in (`form#profile`, a dialog, a named section). "The only text box today" stops being the only one. With several matches some actions take the first one and others fail with Playwright's `strict mode violation`, and healing does not start.
 - A list in `pwLocator` means "also try these". Later entries can hide a broken first one, so send one.
 - Checkbox state: verifyElementVisible on `#agree:checked` or `#agree:not(:checked)`.
 
@@ -121,7 +95,7 @@ much slower than the last one → look at its steps. Write the label and metadat
 - **Browser alert or confirm:** the main tab accepts every dialog by itself, so acceptAlert is not needed. Check what the page shows after it. Cancel is not covered here.
 - **Must not be there:** verifyElementIsNotVisible and verifyTextAbsent skip the long element wait. They also pass on a page that has not loaded yet. So first check something that must be there, then the absence.
 - **State that arrives later:** use an action that waits. Before a "once" check, add a waiting check for a sign that the work is done (a message, a class). Use think only if there is no such sign.
-- **After a failure:** later steps do not run. `"isStepOptional": true` lets the run go on, but then that failure does not fail the case. It exists on verifyTextContains, verifyValue, verifyElementVisible, verifyCurrentURL, verifyTitle and verifyEqualsRuntime. There is no "go on and still end failed". For independent checks, write separate cases.
+- **After a failure:** later steps do not run. `"isStepOptional": true` lets the run go on, but then that failure does not fail the case. It exists on verifyTextContains, verifyValue, verifyElementVisible, verifyCurrentURL, verifyTitle and verifyEqualsRuntime. There is no "go on and still end failed". So independent checks go into separate cases.
 
 ## 6. Common mistakes
 

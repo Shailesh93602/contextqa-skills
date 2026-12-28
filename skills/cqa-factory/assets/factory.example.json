@@ -60,6 +60,10 @@
     "pr_impact": false,
     "scorecard": true
   },
+  "evidence": {
+    "proof_page": false,
+    "files": false
+  },
   "approvals": {
     "spec": "ask",
     "tests": "ask",

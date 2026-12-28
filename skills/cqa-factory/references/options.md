@@ -36,13 +36,15 @@ A full example is in [../assets/factory.example.json](../assets/factory.example.
 | `practices.installed` | list of `git`, `code-style`, `tests`, `sonar`, `security`, `coding` | `[]` | Practice skills copied into the repo |
 | `practices.folder` | folder in the repo | `null` | Where they are, for example `.claude/skills` |
 | `steps.spec` | `true`, `false` | `true` | Write acceptance criteria from the request |
-| `steps.tests` | `true`, `false` | `true` | Make ContextQA tests for the item: plain steps written from the code (standard), or generated from the spec (full, or on request) |
+| `steps.tests` | `true`, `false` | `true` | Save ContextQA cases for the item: a few plain-step cases on the finished build (standard), or generated from the spec (full, or on request) |
 | `steps.build` | `true`, `false` | `true` | Let the agent write the change |
-| `steps.run` | `true`, `false` | `true` | Run the item's tests on the build |
-| `steps.bug_repro` | `true`, `false` | `true` | See the bug fail in ContextQA on the old build before the fix is served |
+| `steps.run` | `true`, `false` | `true` | Run the item's ContextQA cases on the finished build. `false` = local tests only |
+| `steps.bug_repro` | `true`, `false` | `true` | See the bug fail before the fix: in a local test (standard), or in ContextQA (full, or a reproduction on the ticket) |
 | `steps.verify` | `true`, `false` | `true` | Re-check fixed bugs |
 | `steps.pr_impact` | `true`, `false` | `true` if a repo is enrolled | Run the tests the PR could break |
 | `steps.scorecard` | `true`, `false` | `true` | Final regression and scorecard |
+| `evidence.proof_page` | `true`, `false` | `false` | Also make a page with before and after results for people who don't read code ([proof-page.md](proof-page.md)). Off = the 8-line receipt only |
+| `evidence.files` | `true`, `false` | `false` | Also write `contract.json` and `receipt.json` per item ([verification-evidence.md](verification-evidence.md)). Full testing and the release check always write them |
 | `approvals.spec` | `ask`, `auto` | `ask` | Show the acceptance criteria before tests are made |
 | `approvals.tests` | `ask`, `auto` | `ask` | Show the tests to keep before they run |
 | `approvals.push_and_pr` | `ask`, `auto` | `ask` | Before a push or a PR |
@@ -60,12 +62,12 @@ A full example is in [../assets/factory.example.json](../assets/factory.example.
 | `testing.mode` | `standard`, `full` | `standard` | `standard`: the ticket's acceptance criteria only, on Chrome. `full`: also the phases in `testing.phases`. No `testing` key = `standard`. A run can override it in the prompt ("with full testing"). See [testing-modes.md](testing-modes.md) |
 | `testing.phases` | list of `wrong_input`, `browsers`, `screen_sizes`, `api`; or `null` | `null` (all four) | The extra phases in `full` mode. Ignored in `standard` |
 
-Each group (`environment`, `git`, `project`, `quality`, `practices`, `steps`, `testing`, `approvals`, `credits`, `limits`) is its own
+Each group (`environment`, `git`, `project`, `quality`, `practices`, `steps`, `evidence`, `testing`, `approvals`, `credits`, `limits`) is its own
 object, so later options go into their group without renaming anything. A key that is missing takes
 its default: a file written before `testing` existed runs in `standard` mode. A value that is not in the
 table → stop and ask; never guess which one was meant.
 
-Fixed rules the file cannot change: a person merges, whatever the scorecard's recommendation says; a person approves destructive test actions;
+Fixed rules the file cannot change: a person merges into the base branch and releases (a list run merges finished items only into its own release branch), whatever the scorecard's recommendation says; a person approves destructive test actions;
 nothing is pushed to the base branch.
 
 ## The repo's version: `project.runtimes`
@@ -99,11 +101,11 @@ ContextQA's browsers run in the cloud. They test whatever the environment's URL 
 With `fixed`, the factory warns before every run that the tests check what is deployed there, not your branch.
 
 With `tunnel`, one URL serves one build at a time. While one item's tests run, build the next item in a
-`git worktree` and serve it only after the run ends (`cqa-factory`, section 2).
+`git worktree` and serve it only after the run ends ([many-items.md](many-items.md)).
 
 ## Signing in: `environment.auth_profile_id`
 
-No profile on the fast path → one shared case of 5 plain steps, `Sign in: <environment>`, is the first prerequisite
+No profile in standard testing → one shared case of 5 plain steps, `Sign in: <environment>`, is the first prerequisite
 (about 12 s, 1 to 2 credits a run, and it works when the address changes). Generated tests otherwise get an AI-agent login prerequisite that types the user name and password on
 every run: 120 to 155 s per case in our runs. An auth profile (`manage_auth_profiles`) signs in once,
 stores the session, and its sign-in case restores it: about 10 s (9.7 s in our runs).
