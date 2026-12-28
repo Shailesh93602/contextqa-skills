@@ -1,6 +1,6 @@
 ---
 name: cqa-factory
-description: Take a bug or a feature from one sentence to a tested change. Builds and tests in the repo, tries to break the change, then saves a few ContextQA cases that check later versions. Use when the user wants something fixed, built or shipped and tested with ContextQA or the factory ("fix ABC-12 with ContextQA", "run the factory", "do my backlog tonight"), types /cqa-factory, or asks to fix or build a ticket or a described problem in a repo that has .contextqa/factory.json. Also when saved ContextQA cases went red after an app change. Not for questions, reviews, or a change the user wants made without tests.
+description: Take a bug or a feature from one sentence to a tested change, or a whole list of requirements to one branch that is ready for release, without a person in between. Builds and tests in the repo, tries to break the change, then saves a few ContextQA cases that check later versions. Use when the user wants something fixed, built or shipped and tested with ContextQA or the factory ("fix ABC-12 with ContextQA", "run the factory", "do my backlog tonight", "build these requirements"), types /cqa-factory, or asks to fix or build a ticket or a described problem in a repo that has .contextqa/factory.json. Also when saved ContextQA cases went red after an app change. Not for questions, reviews, or a change the user wants made without tests.
 ---
 
 # ContextQA software factory
@@ -123,7 +123,7 @@ Cost: about <n> credits, <n> minutes
 
 ## Always
 
-- Never merge, never push to the base branch. A push, a PR or a ticket update needs the option and the user's yes.
+- Never merge into the base branch or push to it. A list run merges its own finished items into its own release branch, nothing else. A push, a PR or a ticket update needs the option and the user's yes.
 - Never change what a test checks to make it pass. Never skip a hook or silence a finding.
 - Past `credits.ceiling_per_item`, or one call above `credits.ask_above` → ask first.
 - Nobody there to answer a question → `NEEDS A PERSON`, with the question. Never decide it yourself.
@@ -138,7 +138,7 @@ Cost: about <n> credits, <n> minutes
 | A ContextQA case is red, now or after a later app change | [references/red-cases.md](references/red-cases.md) |
 | You need a step that `cases.md` does not show | [references/plain-steps.md](references/plain-steps.md) |
 | The change calls another service, works on after the save, or has no screen | [references/behind-the-page.md](references/behind-the-page.md) |
-| Several items, or the user wants to leave you alone with the work | [references/many-items.md](references/many-items.md) |
+| A list, a requirements document, or the user wants to leave you alone with the work | [references/many-items.md](references/many-items.md) |
 | `testing.mode` is `full`, or the user asks for full testing, generated tests, or a reproduction on the ticket | [references/stages.md](references/stages.md) |
 | `evidence.files` is on, or a controlled release | [references/verification-evidence.md](references/verification-evidence.md) |
 | The user wants a proof page, or `evidence.proof_page` is on | [references/proof-page.md](references/proof-page.md) |

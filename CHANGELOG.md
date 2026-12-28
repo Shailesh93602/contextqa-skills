@@ -20,6 +20,9 @@ them.
   release check still write the files. A result still counts only for the commit it ran on, and a candidate receipt is still not a release approval.
 
 ### Added
+- **A list of requirements, without a person in between.** The factory reads the whole list first, asks all its questions on one card, builds the items one on top of the other and merges finished ones into
+  its own release branch. Before each merge the tests of all earlier items run again. At the end it checks every requirement once more on the final commit, with a second agent that knows only the user's texts. What it
+  can't decide or finish is left out with its question. A person still merges and releases.
 - **Say it in one sentence.** The factory starts from plain words ("fix this with ContextQA: ..."), a ticket or a screenshot, with no command and no
   setup file first. The settings it needs are found in the repo and put on the same card as the request.
 - **Look first, then one "go".** Before anything is built, run or paid for, the agent looks at the code, the existing tests, the running app and the

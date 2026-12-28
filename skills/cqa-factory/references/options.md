@@ -67,7 +67,7 @@ object, so later options go into their group without renaming anything. A key th
 its default: a file written before `testing` existed runs in `standard` mode. A value that is not in the
 table → stop and ask; never guess which one was meant.
 
-Fixed rules the file cannot change: a person merges, whatever the scorecard's recommendation says; a person approves destructive test actions;
+Fixed rules the file cannot change: a person merges into the base branch and releases (a list run merges finished items only into its own release branch), whatever the scorecard's recommendation says; a person approves destructive test actions;
 nothing is pushed to the base branch.
 
 ## The repo's version: `project.runtimes`
