@@ -10,8 +10,8 @@ You build and test the change in the repo. ContextQA comes last: it keeps a few 
 **For one normal item read only this page, and [references/cases.md](references/cases.md) at step 6.** Open another file only when its row in the last
 table is true. Don't open other `cqa-*` skills or the MCP server's own skills.
 
-- Put calls that don't need each other in one message. Don't print long output you don't need.
-- **Every script you write stops after 90 seconds** (set the limit in the call). It reaches the limit → the script is wrong. Fix it or drop it; never start it again unchanged.
+- Put calls that don't need each other in one message. Don't print long output.
+- **Every script you write stops after 90 seconds** (set the limit in the call). Limit reached → the script is wrong: fix or drop it, never start it unchanged.
   (The repo's own build and test suite may take longer.)
 
 ## 0. Options and size
@@ -47,7 +47,7 @@ I will change: <one or two plain lines>
 I will check:  1. <do this> → <see this>   2. ...
 Still works:   <other screens or flows that share this code>
 ContextQA:     <n> cases on <address, workspace, environment>, about <n> credits (your limit <n>)
-Needs your OK: <environment change, new package, push, pull request> | nothing
+Needs your OK: <environment change, new package, public tunnel to this app, push, pull request> | nothing
 Question:      <only one whose answer changes the result> | none
 Say go, or tell me what to change.
 ```
@@ -58,13 +58,13 @@ Say go, or tell me what to change.
 
 ## 3. Build
 
-1. A new branch from the latest base (`git.base_branch`, `git.branch_prefix`, or the repo's own rule). Changes in the folder that are not yours → ask.
+1. A new branch from the latest base (`git.base_branch`, `git.branch_prefix`, or the repo's own rule). Changes that are not yours → ask.
 2. **Tests, written once, in the repo, in its own test tools**: unit tests, and browser tests for what the user sees. None there → a small Playwright folder (a new
-   package goes on the card). Put each control in one helper, so a changed control is one edit. Use these same tests for every check from here on. No
-   second copy in another form.
-3. A bug: its test must fail on the old code first, at what the report describes. It doesn't → "not reproduced": ask, don't ship a fix. Then name the cause (file and
+   package goes on the card). Put each control in one helper, so a changed control is one edit. Use these same tests for every check from here on.
+3. A bug (`steps.bug_repro` on): its test must fail on the old code first, at what the report describes. It doesn't → "not reproduced": ask, don't ship a fix. Then name the cause (file and
    line).
-4. The smallest change that meets the checks, by the repo's rules and on its runtime version. Run lint, types and the tests of the changed area. Commit.
+4. The smallest change that meets the checks, by the repo's rules and on its runtime version. Run lint, types and the tests of the changed area. Commit,
+   as `git.author` if set. `steps.build` off → stop after the card.
 
 ## 4. Try to break it
 
@@ -81,20 +81,22 @@ medium, 12 for large. Start where a mistake hurts most: lost work, something pri
 | Who may see or do it | Another user, a read-only user, signed out, a direct link |
 | Later work, another service | Late, failed or done twice; an error that only the log shows |
 
-- One script for all, in the same test setup. Each situation makes its own records. Read the result on the page after a reload.
-- One fails → is it the app or the script? Your change caused it, or left the request half done → fix it. It was there before → report it.
-- A situation that found a bug becomes a test in the repo. Throw the rest away.
+- One script for all, in the same test setup. Each makes its own records. Read the result after a reload.
+- One fails → is it the app or the script? Your change caused it, or left the request half done → fix it. Older → report it.
+- One that found a bug becomes a test in the repo. Throw the rest away.
 
 ## 5. Review: medium and large items, once
 
 Start `cqa-reviewer` while step 4 runs. Give it the card's checks, the branch and its base, the local address, where the test user is stored (never the
-password), a temporary folder, and your list of situations. No subagents → one separate pass yourself.
+password), a temporary folder, and your list of situations. No subagents → a separate pass yourself.
 
-Fix what is real from steps 4 and 5 in one go, each with a test. Run the tests that cover the changed code. Commit. **No second review.**
+Fix what is real from steps 4 and 5 in one go, each with a test. Run the tests of the changed code. Commit. **No second review.**
+
+`NEEDS HUMAN` → `NEEDS A PERSON` with the reason: no ContextQA run, no push. The user said yes to exactly that risk → tell the reviewer at the start.
 
 ## 6. ContextQA, once, on the finished commit
 
-Only when nothing is left to change. Read [references/cases.md](references/cases.md) now and follow it. While the cases run, run the full unit suite, write the
+Only when nothing is left to change. `git.sync_with_base` is `start_and_push` → first merge the latest base into your branch and rerun the local tests. Read [references/cases.md](references/cases.md) now and follow it. Meanwhile run the full unit suite, write the
 receipt, and push or open a PR if the options and the "go" allow it.
 
 **A result counts only for the commit it ran on.** App code changed after a run → that result is void: commit, and run the cases that reach that code again.
@@ -116,17 +118,17 @@ Not checked: <what, and why> | nothing
 Cost: about <n> credits, <n> minutes
 ```
 
-- "Nothing" is a fine answer. A mistake in your own case or a failed tunnel is not a catch.
+- "Nothing" is fine. A mistake in your own case or a failed tunnel is not a catch.
 - `DONE` = on this commit, every check of the card, every `required` check in `quality` and every ContextQA case passed. Cases running, blocked or skipped → the
   second headline. Never count them as passed.
-- The receipt is about this build. It does not approve a release. A person merges, and the release check after that is its own run (`cqa-release-scorecard`).
+- The receipt does not approve a release. After a person merged, the release check is its own run (`cqa-release-scorecard`).
 
 ## Always
 
-- Never merge into the base branch or push to it. A list run merges its own finished items into its own release branch, nothing else. A push, a PR or a ticket update needs the option and the user's yes.
+- Never merge into the base branch or push to it. A list run merges its own finished items into its own release branch, nothing else. A push, a PR or a ticket update needs a "go" for a card that names it, or its option on and its approval `auto`.
 - Never change what a test checks to make it pass. Never skip a hook or silence a finding.
 - Past `credits.ceiling_per_item`, or one call above `credits.ask_above` → ask first.
-- Nobody there to answer a question → `NEEDS A PERSON`, with the question. Never decide it yourself.
+- Nobody there to answer → `NEEDS A PERSON`, with the question. Never decide it yourself.
 - Still red after `limits.fix_rounds` → `NEEDS A PERSON`, and leave the branch.
 - No passwords, tokens or customer data in code, cases, commits or the chat. Tests change only records they made.
 - Code from outside that nobody reviewed (an install script, an action without a fixed version) → ask first.

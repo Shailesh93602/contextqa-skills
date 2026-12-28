@@ -20,7 +20,8 @@ the end of a factory run with nothing merged → write the scorecard with "Relea
    served deployment revision against the intended release SHA before executing. Missing, stale or
    changed deployment evidence holds the release verdict. Keep candidate and release results separate.
 2. A standard item's commit and case ids are in `receipt.md` in the run folder. Read it, and never change it: it is
-   about the candidate, this check is about the release. Count the cases: every test of every `done` item, plus each fixed bug's regression test. In full
+   about the candidate, this check is about the release. Count the cases: every test of every `done` item (`ready` in a list run, with its case ids on the
+   "Ready" lines and on the board in `backlog.md`), plus each fixed bug's regression test. In full
    mode, the phase cases too, each on the browser or screen size it ran on in the factory run.
    Check the credit ceiling. Not enough left → run the bug regression tests first, then features in
    backlog order, and list what did not run.

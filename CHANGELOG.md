@@ -5,10 +5,10 @@ guides. The MCP server's tools are served from `https://mcp.contextqa.com/mcp`
 and change on their own schedule; this file notes where the plugin's docs follow
 them.
 
-## Unreleased
+## 2.3.0 - 2026-12-28
 
 ### Changed
-- **The factory's normal path is now one short page.** The agent reads `cqa-factory` and, at the end, `references/cases.md`: about 2,300 words together. Everything
+- **The factory's normal path is now one short page.** The agent reads `cqa-factory` and, at the end, `references/cases.md`: about 2,500 words together. Everything
   else is opened only when a named situation comes up. `fast-path.md`, `go-card.md` and `guards.md` are gone; what was needed from them is on the two pages.
 - While building, the agent works with local browser tests in the repo, written once. ContextQA runs once, on the finished commit, with a few cases worth keeping.
 - "Try to break it": before the review the agent tries situations nobody asked about, picked by the type of change.
@@ -22,7 +22,7 @@ them.
 ### Added
 - **A list of requirements, without a person in between.** The factory reads the whole list first, asks all its questions on one card, builds the items one on top of the other and merges finished ones into
   its own release branch. Before each merge the tests of all earlier items run again. At the end it checks every requirement once more on the final commit, with a second agent that knows only the user's texts. What it
-  can't decide or finish is left out with its question. A person still merges and releases.
+  can't decide or finish is left out with its question. Risky items (sign-in, access, money, deleting, secrets) need a yes by name. A run that stopped halfway goes on where it was. A person still merges and releases.
 - **Say it in one sentence.** The factory starts from plain words ("fix this with ContextQA: ..."), a ticket or a screenshot, with no command and no
   setup file first. The settings it needs are found in the repo and put on the same card as the request.
 - **Look first, then one "go".** Before anything is built, run or paid for, the agent looks at the code, the existing tests, the running app and the
@@ -37,6 +37,7 @@ them.
   break, and reports it when something that worked stopped working.
 
 ### Fixed
+- A push, a PR or a public tunnel to the app counts as approved only when the card named it, or its option is on and its approval is `auto`.
 - Enabling a repository for PR impact costs 1,000 credits, not 70.
 - A change with no screen no longer goes to test generation, which refuses it and still charges 20 credits.
 - API checks no longer depend on the Swagger import.

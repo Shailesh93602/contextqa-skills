@@ -71,7 +71,7 @@ ContextQA tests what the environment URL serves. Check `environment.app_url_from
 
 - `tunnel`: rebuild or restart the local app so the tunnel serves this branch. Open the URL once and
   check it answers before any test runs.
-- `preview`: push the branch (only if `git.push` is true, or the user's "go" was for a card that names this push) and wait for its preview URL to answer. Point
+- `preview`: push the branch (only if the user's "go" was for a card that names this push, or `git.push` is true and `approvals.push_and_pr` is `auto`) and wait for its preview URL to answer. Point
   the run at that URL; changing the environment's URL is an `env_change` approval.
 - `fixed`: the shared URL does not serve this branch. Say so. Skip `cqa-run-and-verify` for this item
   and rely on PR impact or the release check.

@@ -15,6 +15,7 @@ This repo uses ContextQA to keep checking what the agent builds.
 - Never change what a test checks to make it pass. A red ContextQA case → decide first if the screen changed on purpose or the app is
   broken. A repair changes only how a control is found.
 - A result counts only for the commit it ran on.
-- A person merges. Never merge, never push to the base branch.
+- A person merges into the base branch and releases. Never do that, and never push to the base branch. A list run may merge its own
+  finished items into the release branch it made itself.
 - Past a credit limit in the options → ask first.
 - Never put passwords or tokens in code, specs, commits, PRs or the chat.

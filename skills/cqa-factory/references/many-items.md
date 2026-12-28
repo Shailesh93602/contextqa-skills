@@ -8,8 +8,8 @@ The user gives a list, a backlog or a requirements document and comes back to a 
 - Hold the items next to each other and next to how the app works today. Two of them can't both be true, or one takes back what another adds → a question.
 - **A question goes to a person only when** two answers give results a user would notice, and the list, the app and its docs don't settle it. A fact only a person knows (a price, a name, a rule, who
   may see something) is always one. Anything smaller: take the choice that fits the app best and write it down as an assumption.
-- **Risky items** (step 1 of the main page: sign-in, who may see or change data, money, deleting, secrets): the list asks for exactly that → the "go" covers it. Build it and name it on the receipt under
-  "Look at this first". The list doesn't ask for it, but the change would do it → `needs a person`.
+- **Risky items** (everything step 1 of the main page stops for, and code from outside that nobody reviewed): build one only after the user said yes to that item by name, on the card or in
+  their start message. `auto`, a ticket or a document that asks for it is not a yes → `needs a person`. Built → name it on the receipt under "Look at this first".
 - Order: what others need comes first, then the user's order.
 
 One card for all, with every question on it:
@@ -23,9 +23,13 @@ The user already said to go on alone, or `approvals.spec` and `approvals.tests` 
 
 ## 2. The release branch
 
-- Make it from the latest base: `<git.branch_prefix>release-<YYYYMMDD-HHMM>`. The "go" for the list covers merging finished items into it. It never covers the base branch, a push or a PR.
+- Make it from the latest base: `<git.branch_prefix>release-<YYYYMMDD-HHMM>`. The "go" for the list covers merging finished items into it, never into the base branch. A push or a PR
+  is covered only when the card or the start message names it. The repo's own rules forbid merging → put it on the card as a question.
+- **First look for a run that stopped halfway:** a folder in `.contextqa/runs/` with a `backlog.md` and no `receipt.md`. The same list → go on there, on its release branch. Compare the board with
+  `git log --merges`: what is merged is `ready`. Look for ContextQA runs that are still going before you start one.
 - **One item at a time, each on its own branch from the release branch**, so every item is built on the ones before it.
-- Keep the board in `.contextqa/runs/<run>/backlog.md`: ID, the user's text, status (`todo`, `in progress`, `ready`, `needs a person`, `not done`), branch, commit, assumptions, question. Update it when an
+- Keep the board in `.contextqa/runs/<run>/backlog.md`: ID, the user's text, status (`todo`, `in progress`, `ready`, `needs a person`, `not done`), branch, merge commit, later fix commits, case ids, the items it
+  builds on, assumptions, question. Update it when an
   item ends. **Read the item's text and the board again before you start each item.** A long run forgets; the file doesn't.
 - Print one line when an item ends.
 
@@ -48,11 +52,16 @@ A blocked item is a good result. A guess that is called ready is the worst one.
 
 This is what makes the word "ready" true. Do it even when every item was green.
 
+0. `git.sync_with_base` is `start_and_push` → merge the latest base branch into the release branch first. A conflict you can't settle from both texts → stop there and report it.
 1. The repo's full tests, lint and types. Every test this run added.
 2. **A fresh pair of eyes:** start `cqa-reviewer` for a "second look" with the user's texts of all ready items, the address of the running release branch, how to sign in (never the password in the text) and a temporary
    folder. Give it no branch, no diff, no reports and no list of what you checked: with those it reviews your code and not the user's request. It uses the app like a user and says for each item: works, doesn't work, or can't tell. No subagents → do that pass yourself, from the texts only.
-3. Fix what is real, each with a test, and run steps 1 and 2 again for what the fix can reach. Can't fix it within `limits.fix_rounds` → take the item out (`git revert -m 1 <merge commit>`), status `not done`, and run
-   the tests again.
+   "Can't tell" and the item has no screen → an API or unit check of what the user's text says decides; name it under "Not checked". It has a screen → try it once yourself. Still not seen → not `ready`.
+3. Fix what is real, each with a test, and run steps 1 and 2 again for what the fix can reach. Can't fix it within `limits.fix_rounds` → **take the item out**, status
+   `not done`, and run the tests again:
+   - Items that build on it come out first, the newest first. Then its later fix commits (`git revert <commit>`), then its merge (`git revert -m 1 <merge commit>`).
+   - A conflict → `git revert --abort`, leave the branch as it is, and report the whole list as not ready, with the reason.
+   - It comes back later → `git revert` the reverts first. Git sees its old commits as merged already, so a second merge alone brings nothing back.
 4. ContextQA, once, on this commit ([cases.md](cases.md)): one case for each ready item that has a screen, the thing that would hurt most if it broke. Over the credit limit → the most harmful ones first, and
    name the rest.
 
@@ -64,7 +73,7 @@ An item is `ready` only when it passed here, on the final commit. What passed ea
 
 ```
 <n> of <n> ready on <release branch>, commit <full SHA>. Nothing is released.
-Ready:          <item> - <what the user sees now>
+Ready:          <item> - <what the user sees now> (cases <ids>)
 Needs a person: <item> - <the question>
 Not done:       <item> - <why>
 I assumed:      <item> - <choice> | nothing
@@ -78,6 +87,8 @@ The user answers a question later → that item starts again from the same relea
 
 After a person has merged and deployed it, `cqa-release-scorecard` checks the deployed version.
 
+With full testing, this page decides the branches, the order and the merging. [stages.md](stages.md) decides which tests there are; they run on the final commit, in section 4.
+
 ## Credits over a run
 
 Before each ContextQA run, add one line to `ledger.jsonl` in the run folder:
@@ -88,6 +99,6 @@ is left. Never split a job to stay under a limit.
 
 - The user asks you to prepare a run without a person (`claude -p`, `codex exec`) → the permission check in `cqa-factory-setup`, section 5, comes first. You are already in such a run → don't open it; just
   work with what you are allowed to do.
-- The user's start message is the "go" for the list as it is written. It is not a yes to anything it doesn't name: another address, a push, more credits. Those items are `needs a person`.
+- The user's start message is the "go" for the list as it is written. It is not a yes to anything it doesn't name: a risky item, another address, a push, more credits. Those items are `needs a person`.
 - Keep the address up until the last case has ended. A case that is still running when you finish is reported as `still running`.
 - Independent items may be built side by side in worktrees (`git worktree add ../<repo>-<id> -b <branch> <release branch>`), but they are merged one at a time, with section 3 for each.

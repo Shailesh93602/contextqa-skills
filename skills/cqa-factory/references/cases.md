@@ -6,7 +6,7 @@ The local tests already show that the change works. These cases watch it in late
 
 - **Address.** Open the environment's address three times from the shell, 5 seconds at most each (`curl -m 5`). One bad answer → restart the tunnel once and put the new address in the
   environment (`manage_environment` `action="update"`, `overwrite=true`; the "go" must cover it). Still bad → `blocked`: write no cases, go to the receipt. Never debug a tunnel.
-  No tunnel yet: `cloudflared tunnel --url http://127.0.0.1:<port>`.
+  No tunnel yet, and the "go" named it (anyone with the link can open the app): `cloudflared tunnel --url http://127.0.0.1:<port>`.
 - **Build.** The address serves the finished commit (`git rev-parse HEAD`). A local app: you started it from that commit and it still runs. A preview: push first, if the "go" named it; its
   deployment then names that commit. A page that opens proves nothing. Not sure → `blocked`.
 - **Place.** `get_current_workspace` is the workspace of the options and the card. `list_environments` with `name` and `include_parameters=true` gives the environment
