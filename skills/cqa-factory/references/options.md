@@ -45,7 +45,7 @@ A full example is in [../assets/factory.example.json](../assets/factory.example.
 | `steps.verify` | `true`, `false` | `true` | Re-check fixed bugs |
 | `steps.pr_impact` | `true`, `false` | `true` if a repo is enrolled | Run the tests the PR could break |
 | `steps.scorecard` | `true`, `false` | `true` | Final regression and scorecard |
-| `coverage.screens`, `coverage.apis`, `coverage.database`, `coverage.services`, `coverage.logs`, `coverage.late_work` | `auto`, `required`, `advise`, `off` | `auto` | Which areas the factory checks. `auto`: checked when the change touches the area. `required`: the item can't be done without it. `advise`: report only. `off`: never. See [behind-the-page.md](behind-the-page.md), section 1 |
+| `coverage.screens`, `coverage.apis`, `coverage.database`, `coverage.services`, `coverage.logs`, `coverage.late_work` | `auto`, `required`, `advise`, `off` | `auto` | Which areas the factory checks. `auto`: checked when the change touches the area. `required`: an item that touches it can't be done without it. `advise`: report, and fix only what the change broke. `off`: never. See [behind-the-page.md](behind-the-page.md), "The areas, and who decides" |
 | `evidence.proof_page` | `true`, `false` | `false` | Also make a page with before and after results for people who don't read code ([proof-page.md](proof-page.md)). Off = the short receipt only |
 | `evidence.files` | `true`, `false` | `false` | Also write `contract.json` and `receipt.json` per item ([verification-evidence.md](verification-evidence.md)). Full testing and the release check always write them |
 | `approvals.spec` | `ask`, `auto` | `ask` | Show the acceptance criteria before tests are made |
@@ -65,7 +65,7 @@ A full example is in [../assets/factory.example.json](../assets/factory.example.
 | `limits.ai_steps_recheck` | `true`, `false` | `true` | Make the item's own AI steps check the app again on every run (see `cqa-run-and-verify`). Sign-in prerequisites are never re-checked: the app's sign-in does not change between rounds |
 | `testing.mode` | `standard`, `full` | `standard` | `standard`: the ticket's acceptance criteria only, on Chrome. `full`: also the phases in `testing.phases`. No `testing` key = `standard`. A run can override it in the prompt ("with full testing"). See [testing-modes.md](testing-modes.md) |
 | `testing.phases` | list of `wrong_input`, `browsers`, `screen_sizes`, `api`; or `null` | `null` (all four) | The extra phases in `full` mode. Ignored in `standard` |
-| `release.ready_probe` | a URL or a read-only command, or `null` | `null` (each item's own marker) | How to see which build the release environment serves. Best: an address that answers with the commit. See the `cqa-release-scorecard` skill |
+| `release.ready_probe` | a URL or a read-only command, or `null` | `null` (each item's own marker) | How to see which build the release environment serves. Best: an address that answers with the commit. A command asks the running environment, never git or the pull request. See the `cqa-release-scorecard` skill |
 | `release.ready_interval_minutes` | 1 to 60 | `5` | Time between two looks |
 | `release.ready_timeout_minutes` | 0 to 1440 | `120` | Stop waiting after this. `0` = look once, don't wait |
 | `release.start_when_live` | `ask`, `auto` | `ask` | `auto`: the release check starts as soon as the merged build is live, within the credit limits |
@@ -91,11 +91,13 @@ The user can always start it by name ("fix this with ContextQA") and always leav
 | `always` | Use the factory. Its card still waits for a "go" | Repos where every change must be tested |
 
 - **Who wins:** what the user says now, then the person's own file `~/.contextqa/start.json` (`{"start": "suggest"}`), then `start` in the repo's `factory.json`, then `when_asked`.
+- Nobody there to answer (an unattended run): the two `ask_` values do it the ordinary way. `always` still uses the factory.
 - Never for a question, a review, a doc or text-only change, or a follow-up on a task that already has its answer.
 - `suggest` helps when a user can see or feel the change and it must keep working: a screen or flow, sign-in and permissions, a save, an API that others call, a flow
   that saved cases already watch (`.contextqa/reuse.json`), a pull request before a release. It does not help with a refactor, a build file, a script or a doc.
 - To change it, the user just says so ("ask me each time", "only when I ask"). Read or write it with the script in `cqa-factory-setup`: `node scripts/start-mode.cjs get`,
   `node scripts/start-mode.cjs set suggest` (this person) or `set suggest --repo` (everyone in this repo).
+  A `factory.json` that is not committed is not seen in another worktree of the repo; the person's own file is.
 - In Claude Code the plugin reads it at the start of each session. Other agents read it from the lines in `assets/AGENTS.md.snippet`.
 
 ## Choices while building: `approvals.design_decisions`
@@ -103,8 +105,9 @@ The user can always start it by name ("fix this with ContextQA") and always leav
 A choice between two sound designs comes up in the middle of an item. `ask` → one question, with your recommendation. `auto` → take the way you would recommend, go on, and
 write one line in the receipt and in the pull request: "Decided: <this> over <that>, because <why>".
 
-`auto` is for how to build it, never for what the user gets. It does not cover: anything in "Stop for a person" in the factory's step 1, a new package or service, another meaning of the
-request, a push, a pull request or a merge. A rule of the repo that says "ask first about design" gives way to `auto` only inside a factory run, and only when the user chose `auto`.
+`auto` is for how to build it, never for what the user gets. It does not cover: anything in "Stop for a person" in the factory's step 1, a new package or service, a change of the database schema or a data migration, a changed or removed
+field of an API that others call, a design with weaker security or privacy, another meaning of the request, a push, a pull request or a merge. A rule of the repo that says "ask first about design" gives way to `auto` only inside a factory run, and the card says it: "Design choices: I decide (your
+setting)", so the user sees it also when a teammate committed the file.
 
 ## The repo's version: `project.runtimes`
 

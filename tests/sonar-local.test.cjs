@@ -1,5 +1,5 @@
 // Sonar's rules before the commit: only what the branch added counts, and "could not check" is never a pass.
-// The two last tests need the tools: SONAR_TOOLS=<folder with node_modules>, or ~/.cache/contextqa-factory/sonar-tools.
+// The tests with `skip` need the tools: SONAR_TOOLS=<folder with node_modules>, or ~/.cache/contextqa-factory/sonar-tools.
 // Run: node --test tests/*.test.cjs
 const test = require('node:test');
 const assert = require('node:assert');
@@ -49,4 +49,30 @@ test('only the new finding is listed, the old one is counted', { skip: noTools }
 test('a clean change passes, a file it can\'t read does not', { skip: noTools }, () => {
   assert.equal(check(branch({ 'a.js': OLD }, { 'a.js': OLD + 'export const b = 2;\n' })).status, 0);
   assert.equal(check(branch({ 'a.js': 'export const a = 1;\n' }, { 'a.js': 'export const a = ;\n' })).status, 2);
+});
+
+test('a comment that switches the rules off hides nothing', { skip: noTools }, () => {
+  assert.equal(check(branch({ 'a.js': 'export const a = 1;\n' }, { 'b.js': '/* eslint-disable */\n' + SAME })).status, 1);
+});
+
+test('an old finding that only moved down is still an old one', { skip: noTools }, () => {
+  const body = (n) => 'export function ' + n + '(a) {\n  const b = a + 1;\n  const c = b * 2;\n  return b + c;\n}\n';
+  const { status, result } = check(branch({ 'a.js': body('one') + body('two') }, { 'a.js': '// a note\n' + body('one') + body('two') }));
+  assert.equal(result.already_there, 1);
+  assert.equal(status, 0);
+});
+
+test('a kind of file it has no rules for is named, and alone it is not a pass', { skip: noTools }, () => {
+  const start = { 'a.js': 'export const a = 1;\n' };
+  const mixed = check(branch(start, { 'b.js': 'export const b = 1;\n', 'c.vue': '<template/>', 'd.py': 'x = 1\n', 'README.md': 'x' }));
+  assert.deepEqual(mixed.result.no_rules_for, ['c.vue', 'd.py']);
+  assert.equal(check(branch(start, { 'c.vue': '<template/>' })).status, 2);
+  assert.equal(check(branch(start, { 'README.md': 'x' })).status, 0);
+});
+
+test('a tools folder given from where you stand is found', { skip: noTools }, () => {
+  const dir = branch({ 'a.js': 'export const a = 1;\n' }, { 'a.js': 'export const a = 2;\n' });
+  const sub = path.join(fs.realpathSync(dir), 'src');
+  fs.mkdirSync(sub);
+  assert.equal(check(sub, path.relative(sub, fs.realpathSync(tools))).status, 0);
 });

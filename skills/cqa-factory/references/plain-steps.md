@@ -99,7 +99,7 @@ much slower than the last one → look at its steps. Write the label and metadat
 
 ## 5a. A value in the database
 
-Only when the environment has a verified connection: `manage_environment` `action="db_config_list"` gives its id (`dbConfigId`), `db_config_test` tries it. One read-only query for each step, for the
+Only when the environment has a verified connection **to a test database**, never production: `manage_environment` `action="db_config_list"` gives its id (`dbConfigId`), `db_config_test` tries it. One read-only query for each step, for the
 record this case made. Set the step's own `environmentId` too: without it the step does not find the connection.
 
 ```json
@@ -113,6 +113,7 @@ record this case made. Set the step's own `environmentId` too: without it the st
 - Put it after the check that the save is done on the page. Run the case once with a wrong expected value and see it fail, then set the right one: a query that finds nothing must not pass.
 - `DB_CONFIG_NOT_FOUND` → the connection is not in the environment of the step or the run. Both are right and it still comes → the check is `blocked`, not the app's fault. Check the row on this
   machine.
+- Put it in a case of its own (tag `database`), apart from the screen checks: the release check leaves it out where the environment is production.
 - The query only reads. Never a password or personal data of a real person in it.
 
 ## 6. Common mistakes

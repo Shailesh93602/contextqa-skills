@@ -28,6 +28,8 @@ the end of a factory run with nothing merged → write the scorecard with "Relea
    backlog order, and list what did not run.
 3. Run them once (`cqa-run-and-verify`, section 2). No fix loop here: a failure on the base branch is
    reported, not fixed.
+   - **A case with a database step** does not run where the release environment is production: `blocked: database step, not run on production`. On another environment, first check that the step's
+     `environmentId` and connection belong to the environment under test: another database gives a wrong answer.
    - AI steps the factory run already set to re-check need no new call (the run folder's `recheck.json` lists them).
    - Put the bug regression tests in the same run as the feature tests, so they run side by side:
      start them together (the plan, then each `execute_test_case`) when `limits.parallel_runs` allows,
@@ -38,8 +40,9 @@ the end of a factory run with nothing merged → write the scorecard with "Relea
 Running the tests on the old build gives a wrong answer that looks right. So:
 
 1. For each item write one entry to `<run folder>/live-items.json`: `item`, `url` (or a read-only `command`), and `commit` or `text`.
-   - `commit`: the **merge commit**, not the branch's. Teams that squash get a new one: `gh pr view <number> --json mergeCommit`. Best with `release.ready_probe` or an address that answers with
-     the version.
+   - `commit`: the **merge commit**, not the branch's. Teams that squash get a new one: `gh pr view <number> --json mergeCommit`. The full SHA. Best with `release.ready_probe` or an address that answers with
+     the version of the running build and nothing else.
+   - A `command` asks the **running environment**. Never git, the pull request or the pipeline: they say what was merged, not what is served.
    - `text`: from the item's `live.json` or the live marker in its run folder. None there → choose one now from the diff: a text or an answer that only the new build gives. Never "the page opens".
 2. Start it in the background, and go on when it ends:
    `node <this skill's folder>/scripts/wait-live.cjs <run folder>/live-items.json --interval-minutes <release.ready_interval_minutes> --timeout-minutes <release.ready_timeout_minutes>`.

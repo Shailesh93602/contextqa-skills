@@ -56,7 +56,7 @@ test('a page that answers 200 without the new text is not live', async () => {
   await withServer((q, s) => { s.setHeader('content-type', 'text/html'); s.end('<div id="app"></div>'); }, async (url) => {
     const { status, result } = await run(r.dir, [{ item: 'A-1', url: url + '/any/path', text: 'Archive list' }], ...once);
     assert.equal(status, 1);
-    assert.equal(result.items[0].last, 'the new text is not there');
+    assert.equal(result.items[0].last, 'the new text is not in the answer');
   });
 });
 
@@ -89,4 +89,60 @@ test('a sign-in page, a dead address and a bad list are never "live"', async () 
   });
   assert.equal((await run(r.dir, [{ item: 'A-1', url: 'http://127.0.0.1:1', text: 'new' }], ...once)).status, 2);
   assert.equal((await run(r.dir, [{ item: 'A-1', url: 'http://127.0.0.1:1' }], ...once)).status, 2);
+});
+
+test('an answer that also names an older build is not live', async () => {
+  const r = repo();
+  await withServer((q, s) => s.end(JSON.stringify({ running: r.before, next: r.merge })), async (url) => {
+    const { status, result } = await run(r.dir, [{ item: 'A-1', url, commit: r.merge }], ...once);
+    assert.equal(status, 1);
+    assert.match(result.items[0].last, /several commits/);
+  });
+  await withServer((q, s) => s.end(JSON.stringify({ running: 'a'.repeat(40), last: r.merge, built: 20261229 })), async (url) => {
+    assert.match((await run(r.dir, [{ item: 'A-1', url, commit: r.merge }], ...once)).result.items[0].last, /does not have/);
+  });
+});
+
+test('a build date next to the commit does not matter', async () => {
+  const r = repo();
+  await withServer((q, s) => s.end(JSON.stringify({ commit: r.merge, built: 20261229 })), async (url) => {
+    assert.equal((await run(r.dir, [{ item: 'A-1', url, commit: r.merge }], ...once)).status, 0);
+  });
+});
+
+test('another host is not trusted, and another page of the same one is named', async () => {
+  const r = repo();
+  const html = (s, body) => { s.setHeader('content-type', 'text/html'); s.end(body); };
+  await withServer((q, s) => html(s, 'Archive list'), async (other) => {
+    await withServer((q, s) => {
+      if (q.url === '/signed-out') return html(s, 'Welcome');
+      s.writeHead(302, { location: q.url === '/away' ? other + '/' : '/signed-out' });
+      return s.end();
+    }, async (url) => {
+      const items = [{ item: 'A-1', url: url + '/away', text: 'Archive list' }, { item: 'A-2', url: url + '/list', text: 'Archive list' }];
+      const { status, result } = await run(r.dir, items, ...once);
+      assert.equal(status, 1);
+      assert.match(result.items[0].last, /sends you on to 127/);
+      assert.match(result.items[1].last, /signed-out/);
+    });
+  });
+});
+
+test('a commit is a full SHA, and with a text next to it both must be there', async () => {
+  const r = repo();
+  await withServer((q, s) => s.end(r.merge), async (url) => {
+    for (const commit of ['HEAD~1', 'main', r.merge.slice(0, 10)]) assert.equal((await run(r.dir, [{ item: 'A-1', url, commit }], ...once)).status, 2);
+    assert.equal((await run(r.dir, [{ item: 'A-1', url, commit: r.merge, text: 'Archive list' }], ...once)).status, 1);
+  });
+});
+
+test('scripts are found through a base address and without quotes', async () => {
+  const r = repo();
+  for (const tag of ['<base href="/"><script src="main.js"></script>', '<script src=/main.js></script>']) {
+    await withServer((q, s) => {
+      if (q.url === '/main.js') return s.end('x("Archive list")');
+      s.setHeader('content-type', 'text/html');
+      return s.end(q.url === '/deep/page' ? tag : '');
+    }, async (url) => assert.equal((await run(r.dir, [{ item: 'A-1', url: url + '/deep/page', text: 'Archive list' }], ...once)).status, 0));
+  }
 });

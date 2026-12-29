@@ -11,6 +11,8 @@ const { createRequire } = require('module');
 const CODE = /\.(?:[cm]?[jt]s|[jt]sx)$/;
 // ESLint skips a file that only `**/*` matches, so every kind is named.
 const KINDS = ['**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}'];
+// Files with nothing for Sonar in them. Every other kind this script has no rules for is named in the answer.
+const NOT_CODE = /(?:^|\/)(?:\.[^/]*|LICENSE|NOTICE|CODEOWNERS)$|\.(?:md|mdx|txt|rst|jsonc?|json5|lock|map|snap|csv|log|svg|png|jpe?g|gif|webp|avif|ico|pdf|woff2?|ttf|otf|eot|mp[34]|webm|zip|patch|diff)$|\.d\.[cm]?ts$/i;
 const TYPED = /\.(?:[cm]?ts|tsx)$/;
 // Rules Sonar has and eslint-plugin-sonarjs leaves out, by Sonar's own number.
 const TYPE_AWARE = { '@typescript-eslint/prefer-readonly': 'S2933' };
@@ -30,10 +32,10 @@ function excluded(root) {
   return (name) => globs.some((g) => path.matchesGlob(name, g));
 }
 
-// The same finding on both sides has the same rule, message and line of code; only its line number may move.
+// The same finding on both sides has the same rule, message and line of code; only line numbers may move, also the ones inside a message.
 function keys(messages, text) {
   const lines = text.split('\n');
-  return messages.map((m) => [m.ruleId, m.message, (lines[m.line - 1] || '').trim()].join('\n'));
+  return messages.map((m) => [m.ruleId, m.message.replace(/\blines? \d+/g, 'line'), (lines[m.line - 1] || '').trim()].join('\n'));
 }
 
 function added(now, nowText, before, beforeText) {
@@ -49,9 +51,10 @@ function added(now, nowText, before, beforeText) {
 
 async function main() {
   const root = git('rev-parse', '--show-toplevel').trim();
+  const folder = path.resolve(arg('tools', root));
   process.chdir(root);
   const base = git('merge-base', arg('base', 'origin/main'), 'HEAD').trim();
-  const tools = createRequire(path.join(path.resolve(arg('tools', root)), 'package.json'));
+  const tools = createRequire(path.join(folder, 'package.json'));
   let ESLint, sonar, ts;
   try {
     ({ ESLint } = tools('eslint'));
@@ -67,7 +70,7 @@ async function main() {
   });
   git('ls-files', '--others', '--exclude-standard', '-z').split('\0').filter(Boolean).forEach((f) => renamed.set(f, null));
   const files = [...renamed.keys()].filter((f) => CODE.test(f) && !isExcluded(f) && !f.endsWith('.d.ts') && fs.existsSync(f));
-  const other = [...renamed.keys()].filter((f) => /\.(?:py|java|kt|cs|go|rb|php)$/.test(f) && !isExcluded(f));
+  const other = [...renamed.keys()].filter((f) => !CODE.test(f) && !NOT_CODE.test(f) && !isExcluded(f));
   if (!files.length) {
     if (other.length) stop('No JavaScript or TypeScript changed. This script has no rules for: ' + other.join(', '));
     return console.log(JSON.stringify({ checked: true, files: 0, new: [], already_there: 0 }, null, 2));
@@ -76,7 +79,8 @@ async function main() {
   const lint = (typed) => new ESLint({
     cwd: root,
     overrideConfigFile: true,
-    allowInlineConfig: true,
+    // Sonar does not read eslint-disable comments, so they hide nothing here either.
+    allowInlineConfig: false,
     overrideConfig: [
       { files: KINDS, linterOptions: { reportUnusedDisableDirectives: 'off' } },
       { ...sonar.configs.recommended, files: KINDS },

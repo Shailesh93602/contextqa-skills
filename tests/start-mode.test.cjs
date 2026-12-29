@@ -95,3 +95,14 @@ test('the Claude Code plugin runs the script at the start of a session', () => {
   assert.equal(without.status, 0);
   assert.equal(without.stdout, '');
 });
+
+test('only the two settings that ask step back when nobody can answer', () => {
+  Object.entries(MODES).forEach(([mode, text]) => assert.equal(/nobody can answer/.test(text), mode.startsWith('ask_'), mode));
+});
+
+test('set refuses a file that holds no options, and leaves it alone', () => {
+  const p = place();
+  fs.writeFileSync(path.join(p.home, 'start.json'), '[]');
+  assert.equal(p.run(['set', 'suggest']).status, 1);
+  assert.equal(fs.readFileSync(path.join(p.home, 'start.json'), 'utf8'), '[]');
+});

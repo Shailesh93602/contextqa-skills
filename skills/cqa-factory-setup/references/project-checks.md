@@ -89,7 +89,8 @@ Two halves. The first runs before the commit, so a new finding costs no push and
 - The repo has `eslint-plugin-sonarjs` itself → `--tools` is the repo folder. Else the tools live once outside the repo, for all repos, and are installed only after a yes (at setup, or on the card):
   `npm install --prefix ~/.cache/contextqa-factory/sonar-tools --ignore-scripts --no-audit --no-fund eslint@10.17.0 eslint-plugin-sonarjs@4.2.3 typescript-eslint@8.79.0 typescript@6.0` (about 65 MB).
   Never add them to the repo's own packages for this.
-- `"checked": false` (exit 2) → "not checked", with its reason. Exit 1 → new findings: fix the cause.
+- `"checked": false` (exit 2) → "not checked", with its reason. Exit 1 → new findings: fix the cause. A comment that switches a rule off hides nothing: Sonar doesn't read it.
+- `no_rules_for` and `without_types` are parts it did **not** (fully) check: name them, also when nothing new was found.
 - Say what it is: "Sonar rules on this machine: 0 new". It is not the quality gate: coverage, duplication and the rules of other languages come from the pull request. Other languages: the repo's own Sonar
   scanner when it has one that works without the server, else only the pull request.
 

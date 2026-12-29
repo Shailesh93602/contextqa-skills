@@ -187,9 +187,9 @@ One question, with all six filled in: **screens, APIs, database, services, logs,
 it can't be checked here. The user can set any of them to `required`, `advise` or `off`, now or later, and for one run by saying so ("also check the database", "skip the logs").
 Say what each needs here, from section 2a: a test database this machine can read, a log to read, a worker that runs locally. Not there → say what is missing, still `auto`.
 - **Database**: write to `environment.database` how the test database is reached, in words and by the name of the setting, never the password. Only a test database: name it back and let the
-  user confirm. The user wants it in ContextQA cases too → `manage_environment` `db_config_list`. No connection there → offer to add one (an `env_change`): only for a database ContextQA's cloud can reach, with a
+  user confirm. An address on this machine can be a tunnel to another database: ask. The user wants it in ContextQA cases too → `manage_environment` `db_config_list`. No connection there → offer to add one (an `env_change`): only for a database ContextQA's cloud can reach, with a
   user that can only read; the person types the password on the page from `get_secret_entry_link` (`kind="database_password"`), then `db_config_test`.
-- Values and rules: `cqa-factory` `references/behind-the-page.md`, section 1.
+- Values and rules: `cqa-factory` `references/behind-the-page.md`, "The areas, and who decides".
 
 ### D. ContextQA environment
 - No page a browser can open in this repo (a backend service, a library) → say so. ContextQA then tests the app
@@ -265,6 +265,8 @@ Ask it last, in plain words, with the first one as the default:
 - For this person: `node <this skill's folder>/scripts/start-mode.cjs set <value>` (it writes `~/.contextqa/start.json` and works in every repo). For everyone in this repo: the same with `--repo`, after a yes.
   A person's own value wins over the repo's.
 - Recommend `suggest` to someone who is new to it, `ask_each_session` to a team that uses it for part of its work, `always` only where the user says that every change must be tested.
+- **Old lines in the way.** `AGENTS.md`, `CLAUDE.md` or `CLAUDE.local.md` still says that a bug or a feature here goes to the `cqa-factory` skill "also when the user asks in plain words" (the note from before 2.4.0) →
+  that line wins over this setting. Show it, and offer to replace the note with today's `assets/AGENTS.md.snippet`.
 - It counts from the next session in Claude Code. In this session, act on it from now on.
 - "Ask me each time", "always use it", "only when I ask" at any later moment → the same script, and one line that says what changed.
 

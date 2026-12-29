@@ -1,6 +1,6 @@
 ---
 name: cqa-factory
-description: Take a bug or a feature from one sentence to a tested change, or a whole list of requirements to one branch that is ready for release, without a person in between. Builds and tests in the repo, tries to break the change, then saves a few ContextQA cases that check later versions. Use when the user wants something fixed, built or shipped and tested with ContextQA or the factory ("fix ABC-12 with ContextQA", "run the factory", "do my backlog tonight", "build these requirements"), types /cqa-factory, or when the ContextQA start setting (a session note, AGENTS.md) says to use it for this task. Also when saved ContextQA cases went red after an app change. Not for questions or reviews, and not for a plain "fix this" that does not mention ContextQA while that setting is off.
+description: Take a bug or a feature from one sentence to a tested change, or a whole list of requirements to one branch that is ready for release, without a person in between. Builds and tests in the repo, tries to break the change, then saves a few ContextQA cases that check later versions. Use when the user wants something fixed, built or shipped and tested with ContextQA or the factory ("fix ABC-12 with ContextQA", "run the factory", "do my backlog with ContextQA"), types /cqa-factory, or when the ContextQA start setting (a session note, AGENTS.md) says to use it for this task. Also when saved ContextQA cases went red after an app change. Not for questions or reviews, and not for a plain "fix this" that does not mention ContextQA while that setting is off.
 ---
 
 # ContextQA software factory
@@ -124,7 +124,7 @@ Cost: about <n> credits, <n> minutes
 ```
 
 - "Nothing" is fine. Your own case's mistake is not a catch.
-- `DONE` = on this commit, every check of the card, every `required` check in `quality` and every ContextQA case passed. Cases running, blocked or skipped → the
+- `DONE` = on this commit, every check of the card, every `required` check in `quality`, every touched `required` area and every ContextQA case passed. Cases running, blocked or skipped → the
   second headline, never passed.
 - In that folder also note a live marker: one text or answer that only the new build gives. The release check (`cqa-release-scorecard`, its own run after a person merged) looks for it.
 
@@ -133,7 +133,7 @@ Cost: about <n> credits, <n> minutes
 - Never merge into the base branch or push to it. A list run merges its own finished items into its own release branch, nothing else. A push, a PR or a ticket update needs a "go" for a card that names it, or its option on and its approval `auto`.
 - Never change what a test checks to make it pass, skip a hook or silence a finding.
 - Past `credits.ceiling_per_item`, or one call above `credits.ask_above` → ask first.
-- Nobody there to answer → `NEEDS A PERSON`, with the question. `approvals.design_decisions` `auto` lets you choose how to build it ("Decided: this over that, because ..." in the receipt), never what.
+- Nobody there to answer → `NEEDS A PERSON`, with the question. `approvals.design_decisions` `auto`: [you choose how to build it](references/options.md#choices-while-building-approvalsdesign_decisions), never what.
 - Still red after `limits.fix_rounds` → `NEEDS A PERSON`, and leave the branch.
 - No passwords, tokens or customer data in code, cases, commits or the chat. Tests change only records they made.
 - Unreviewed code from outside (an install script, an action without a fixed version) → ask first.

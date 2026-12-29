@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Waits until the merged build is what the release environment serves. Only looks: no sign-in, no change anywhere.
 //   node wait-live.cjs <items.json> [--interval-minutes 5] [--timeout-minutes 120]
-// items.json: [{"item": "ABC-12", "url": "https://app.example/version", "commit": "<merge commit>"},
+// items.json: [{"item": "ABC-12", "url": "https://app.example/version", "commit": "<full SHA of the merge commit>"},
 //              {"item": "ABC-13", "url": "https://app.example/profile", "text": "<text only the new build has>"}]
-// "command" can stand in for "url": a read-only command whose output is looked at.
+// "command" can stand in for "url": a read-only command that asks the running environment, never git or the pull request.
+// "commit" and "text" together: both must be there.
 // Exit 0: every item is live. 1: not live in time. 2: could not look at all.
 const { execFileSync, execSync } = require('child_process');
 const fs = require('fs');
@@ -26,35 +27,49 @@ async function get(url) {
   return { answer, body };
 }
 
+/** The addresses in one kind of tag, with or without quotes. */
+const addresses = (html, tag, name) =>
+  Array.from(html.matchAll(new RegExp('<' + tag + '\\b[^>]*?\\s' + name + '\\s*=\\s*(?:"([^"]*)"|\'([^\']*)\'|([^\\s"\'>]+))', 'gi')), (m) => m[1] || m[2] || m[3] || '');
+
 /** The page and, for a page that builds itself in the browser, the scripts it names on its own host. */
 async function served(entry) {
   if (entry.command) return { body: execSync(entry.command, { timeout: LOOK_MS, stdio: ['ignore', 'pipe', 'ignore'] }).toString() };
   const { answer, body } = await get(entry.url);
+  const [asked, reached] = [new URL(entry.url), new URL(answer.url)];
+  if (reached.host !== asked.host) return { why: 'it sends you on to ' + reached.host + ', so this address was not looked at' };
+  const moved = reached.pathname === asked.pathname ? '' : ' (it sends you on to ' + reached.pathname + ')';
   if (answer.status === 401 || answer.status === 403) return { why: 'the address asks for a sign-in (' + answer.status + ')' };
-  if (!answer.ok) return { why: 'the address answers ' + answer.status };
-  if (!entry.text || body.includes(entry.text) || !/html/.test(answer.headers.get('content-type') || '')) return { body };
-  const names = Array.from(body.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)=["']([^"']+\.m?js[^"']*)["']/gi), (m) => m[1]);
-  const own = [...new Set(names.map((n) => new URL(n, answer.url).href))].filter((u) => new URL(u).origin === new URL(answer.url).origin);
+  if (!answer.ok) return { why: 'the address answers ' + answer.status + moved };
+  if (!entry.text || body.includes(entry.text) || !/html/.test(answer.headers.get('content-type') || '')) return { body, moved };
+  const base = new URL(addresses(body, 'base', 'href')[0] || '', answer.url);
+  const names = [...addresses(body, 'script', 'src'), ...addresses(body, 'link', 'href')].filter((n) => /\.m?js(?:[?#]|$)/i.test(n));
+  const own = [...new Set(names.map((n) => new URL(n, base).href))].filter((u) => new URL(u).origin === reached.origin);
   const parts = await Promise.all(own.slice(0, MAX_SCRIPTS).map((u) => get(u).then((r) => r.body, () => '')));
-  return { body: [body, ...parts].join('\n') };
+  return { body: [body, ...parts].join('\n'), scripts: parts.length, moved };
 }
 
+/** Live only when every commit the answer names has the merge: "next" or "previous" next to the running one proves nothing. */
 function hasCommit(body, commit) {
-  const shas = [...new Set(body.match(/\b[0-9a-f]{7,40}\b/gi) || [])].slice(0, 20);
+  const shas = [...new Set(body.match(/\b[0-9a-f]{7,40}\b/gi) || [])].filter((sha) => /[a-f]/i.test(sha) || sha.length === 40).slice(0, 20);
   if (!shas.length) return { why: 'the answer names no commit' };
   const known = (sha) => works(() => git('cat-file', '-e', sha + '^{commit}'));
-  if (!shas.some(known)) works(() => git('fetch', '-q', 'origin'));
+  if (!shas.every(known)) works(() => git('fetch', '-q', 'origin'));
   const commits = shas.filter(known);
-  if (commits.some((sha) => works(() => git('merge-base', '--is-ancestor', commit, sha)))) return { live: true };
-  return { why: commits.length ? 'it serves ' + commits[0].slice(0, 12) + ', which does not have the merge' : 'it names a commit this copy of the repo does not have' };
+  if (!commits.length || shas.some((sha) => sha.length === 40 && !commits.includes(sha))) return { why: 'it names a commit this copy of the repo does not have' };
+  const without = commits.filter((sha) => !works(() => git('merge-base', '--is-ancestor', commit, sha)));
+  if (!without.length) return { live: true };
+  if (without.length < commits.length) return { why: 'it names several commits, and ' + without[0].slice(0, 12) + ' does not have the merge: use an address that names only the running one' };
+  return { why: 'it serves ' + without[0].slice(0, 12) + ', which does not have the merge' };
 }
 
 async function look(entry) {
   try {
-    const { body, why } = await served(entry);
+    const { body, why, scripts = 0, moved = '' } = await served(entry);
     if (why) return { why };
-    if (entry.commit) return hasCommit(body, entry.commit);
-    return body.includes(entry.text) ? { live: true } : { why: 'the new text is not there' };
+    if (entry.text && !body.includes(entry.text)) return { why: 'the new text is not in the answer' + (scripts ? ' or its ' + scripts + ' scripts' : '') + moved };
+    if (!entry.commit) return { live: true };
+    const found = hasCommit(body, entry.commit);
+    return found.live ? found : { why: found.why + moved };
   } catch (error) {
     return { why: 'no answer: ' + (error.cause && error.cause.code || error.name || 'error'), silent: true };
   }
@@ -65,6 +80,7 @@ function readItems(file) {
   if (!Array.isArray(items) || !items.length) throw new Error('the list has no items');
   items.forEach((e) => {
     if (!e.item || !(e.url || e.command) || !(e.commit || e.text)) throw new Error('every item needs "item", "url" or "command", and "commit" or "text"');
+    if (e.commit && !/^[0-9a-f]{40}$/i.test(e.commit)) throw new Error(e.item + ': "commit" needs the full SHA of the merge commit, not a branch or a short one');
     if (e.commit && !works(() => git('cat-file', '-e', e.commit + '^{commit}'))) {
       works(() => git('fetch', '-q', 'origin'));
       if (!works(() => git('cat-file', '-e', e.commit + '^{commit}'))) throw new Error(e.item + ': this copy of the repo does not have the merge commit');
