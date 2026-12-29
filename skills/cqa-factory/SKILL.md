@@ -1,11 +1,11 @@
 ---
 name: cqa-factory
-description: Take a bug or a feature from one sentence to a tested change, or a whole list of requirements to one branch that is ready for release, without a person in between. Builds and tests in the repo, tries to break the change, then saves a few ContextQA cases that check later versions. Use when the user wants something fixed, built or shipped and tested with ContextQA or the factory ("fix ABC-12 with ContextQA", "run the factory", "do my backlog with ContextQA"), types /cqa-factory, or when the ContextQA start setting (a session note, AGENTS.md) says to use it for this task. Also when saved ContextQA cases went red after an app change. Not for questions or reviews, and not for a plain "fix this" that does not mention ContextQA while that setting is off.
+description: Take a bug or a feature from one sentence to a tested change, or a whole list of requirements to one branch that is ready for release, without a person in between. Builds and tests in the repo, then saves a few ContextQA cases that check later versions. Use when the user wants something fixed, built or shipped and tested with ContextQA or the factory ("fix ABC-12 with ContextQA", "run the factory", "implement this plan with ContextQA"), types /cqa-factory, or when the ContextQA start setting (a session note, AGENTS.md) says to use it for this task. Also when saved ContextQA cases went red after an app change. Not for questions or reviews, or a plain "fix this" without ContextQA while that setting is off.
 ---
 
 # ContextQA software factory
 
-You build and test the change in the repo. ContextQA comes last, with a few cases that check later versions.
+You build and test in the repo. ContextQA comes last.
 
 **For one normal item read only this page, and [references/cases.md](references/cases.md) at step 6.** Open another file only when this page sends
 you there. Don't open other `cqa-*` skills or the MCP server's skills.
@@ -33,6 +33,7 @@ One size up when it changes stored data, who may see or change data, or shared c
 ## 1. Look
 
 - Read the request, the code, and everything that calls what you will change.
+- **Not a plain web page, or it needs a server that is not on this machine** → first read [references/other-products.md](references/other-products.md).
 - `.contextqa/reuse.json`, if there, lists saved cases (`guards`) by the files they watch. Note those you will touch.
 - **Stop for a person before you build** when the item changes sign-in or who may see or change existing data, moves money without the user confirming,
   deletes data the user did not ask to delete, handles secrets, loosens a check the server does, or runs outside code
@@ -51,7 +52,7 @@ I will change: <one or two plain lines>
 I will check:  1. <do this> → <see this>   2. ...
 Still works:   <other screens or flows that share this code>
 Areas:         <what is touched and how you check it>; off: <touched, but switched off>
-ContextQA:     <n> cases on <address, workspace, environment>, about <n> credits (your limit <n>)
+ContextQA:     <n> cases on <address, workspace, environment>, about <n> credits (your limit <n>) | not possible: <why>. Go on without it?
 Needs your OK: <environment change, new package, public tunnel to this app, push, pull request> | nothing
 Question:      <only one whose answer changes the result> | none
 Say go, or tell me what to change.
@@ -59,6 +60,7 @@ Say go, or tell me what to change.
 
 - What the user should see comes from the request.
 - Don't wait when the user already told you to go on, or `approvals.spec` and `approvals.tests` are both `auto`.
+- **ContextQA was asked for → it holds for the whole plan**, also after a later "start". Can't use it → ask before you build.
 - **"Go" covers what the card shows and nothing more.** Another address, more credits, a bigger change → stop and show only that.
 
 ## 3. Build
@@ -73,7 +75,7 @@ Say go, or tell me what to change.
 
 ## 4. Try to break it
 
-List situations nobody asked about and try them in the local browser: about 4 for a small item, 8 for
+List situations nobody asked about and try them in the local browser: about 4 for small, 8 for
 medium, 12 for large. Start where it hurts most: lost work, something private shown, "saved" when it was not.
 
 | You changed | Try |
@@ -124,13 +126,13 @@ Not checked: <what, and why> | nothing
 Cost: about <n> credits, <n> minutes
 ```
 
-- `DONE` = on this commit, every check of the card, every `required` check in `quality`, every touched `required` area and every ContextQA case passed. Cases running, blocked or skipped → the
+- `DONE` = on this commit, against a real server when the app needs one, every check of the card, every `required` check in `quality`, every touched `required` area and every ContextQA case passed. Cases running, blocked or skipped → the
   second headline, never passed.
-- In that folder also note a live marker: one text or answer that only the new build gives. The release check (`cqa-release-scorecard`, its own run after a person merged) looks for it.
+- Also note a live marker for the release check: one text or answer only the new build gives.
 
 ## Always
 
-- Never merge into the base branch or push to it. A list run merges its own finished items into its own release branch, nothing else. A push, a PR or a ticket update needs a "go" for a card that names it, or its option on and its approval `auto`.
+- Never merge into the base branch or push to it. A list run merges its own finished items into its own release branch. A push, a PR or a ticket update needs a "go" for a card that names it, or its option on and its approval `auto`.
 - Never change what a test checks to make it pass, skip a hook or silence a finding.
 - Past `credits.ceiling_per_item`, or one call above `credits.ask_above` → ask first.
 - Nobody there to answer → `NEEDS A PERSON`, with the question. `approvals.design_decisions` `auto`: [you choose how to build it](references/options.md#choices-while-building-approvalsdesign_decisions), never what.
@@ -147,5 +149,5 @@ Cost: about <n> credits, <n> minutes
 | `evidence.files` is on, or a controlled release | [references/verification-evidence.md](references/verification-evidence.md) |
 | A proof page is wanted, or `evidence.proof_page` is on | [references/proof-page.md](references/proof-page.md) |
 | `steps.pr_impact` is on and a PR is open | the `cqa-pr-impact-loop` skill |
-| `quality.sonar` is not `off`; an unknown option, or a value that is not allowed (ask, never guess) | [references/options.md](references/options.md) |
+| `quality.sonar` is not `off`; an unknown option or value (ask, never guess) | [references/options.md](references/options.md) |
 | The user wants to change options | the `cqa-factory-setup` skill |

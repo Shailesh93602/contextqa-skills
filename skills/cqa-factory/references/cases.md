@@ -1,7 +1,5 @@
 # Save a few cases in ContextQA
 
-These cases watch the change in later versions.
-
 ## 1. Before you write
 
 - **Address.** Open the environment's address three times from the shell, 5 seconds at most each (`curl -m 5`). One bad answer → restart the tunnel once and put the new address in the
@@ -63,7 +61,7 @@ actions, **never to a check**. E = `label` and `pwLocator`.
 ## 4. Start, go on, read
 
 `execute_test_case` with `test_case_id` and `environment_id`: the new cases and the older ones you noted, all in one message. Cases that change the same record go one after
-the other. Do your other work, and keep the app and the tunnel up. Then one `get_execution_status` per case with `session_id`, `wait=true`, `timeout=90`, all in one message. Not finished → once more, then
+the other. Keep the app and the tunnel up. Then one `get_execution_status` per case with `session_id`, `wait=true`, `timeout=90`, all in one message. Not finished → once more, then
 report `still running`.
 
 Passed = `SUCCESS` with every step you wrote in `passed_steps`. Red, or a step marked as healed → [red-cases.md](red-cases.md).

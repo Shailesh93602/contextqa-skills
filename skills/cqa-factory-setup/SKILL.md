@@ -192,8 +192,9 @@ Say what each needs here, from section 2a: a test database this machine can read
 - Values and rules: `cqa-factory` `references/behind-the-page.md`, "The areas, and who decides".
 
 ### D. ContextQA environment
-- No page a browser can open in this repo (a backend service, a library) → say so. ContextQA then tests the app
-  that uses it, or its API (full mode, `api`). Ask for that app's URL instead of proposing a tunnel here.
+- **What kind of product is this?** A browser extension, a mobile app, or no page a browser can open (a backend service, a library) → the table in `cqa-factory` `references/other-products.md`, section 1. It says what ContextQA can open, and when to
+  do a one-minute trial. Offer the trial now, with its credits. Never write "I haven't seen proof that ContextQA can open this" and go on. No page → ask for the URL of the app that uses it instead of proposing a tunnel here.
+- The product needs a server (its own backend, a test site) → ask for the test address and a test user now. Without them nothing can be confirmed later; say that.
 - Which environment, and how it reaches the code under test: `tunnel` (this machine), `preview` (a URL
   per branch), or `fixed` (one shared URL; release checks only).
   For `tunnel`: serve the build on a local port and publish it, for example
@@ -289,6 +290,7 @@ Ask it last, in plain words, with the first one as the default:
    videos and are never committed.
 4. Print a checklist of the checks in section 2: each passed or failed, and for each failure the one action that fixes it. Add
    the checks the repo does not have yet, as suggestions.
+5. **The user came here with work to do** ("implement this plan with ContextQA") → setup is not that work, and it tests nothing. Go on with the `cqa-factory` skill for all of it, starting with its card.
 
 ## 5. Agent notes for the user
 
