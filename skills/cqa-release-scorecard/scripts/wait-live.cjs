@@ -3,10 +3,10 @@
 //   node wait-live.cjs <items.json> [--interval-minutes 5] [--timeout-minutes 120]
 // items.json: [{"item": "ABC-12", "url": "https://app.example/version", "commit": "<full SHA of the merge commit>"},
 //              {"item": "ABC-13", "url": "https://app.example/profile", "text": "<text only the new build has>"}]
-// "command" can stand in for "url": a read-only command that asks the running environment, never git or the pull request.
+// It runs no command from the list: a "ready_probe" that is a command is run by the agent itself.
 // "commit" and "text" together: both must be there.
 // Exit 0: every item is live. 1: not live in time. 2: could not look at all.
-const { execFileSync, execSync } = require('child_process');
+const { execFileSync } = require('child_process');
 const fs = require('fs');
 
 const LOOK_MS = 15000;
@@ -33,7 +33,6 @@ const addresses = (html, tag, name) =>
 
 /** The page and, for a page that builds itself in the browser, the scripts it names on its own host. */
 async function served(entry) {
-  if (entry.command) return { body: execSync(entry.command, { timeout: LOOK_MS, stdio: ['ignore', 'pipe', 'ignore'] }).toString() };
   const { answer, body } = await get(entry.url);
   const [asked, reached] = [new URL(entry.url), new URL(answer.url)];
   if (reached.host !== asked.host) return { why: 'it sends you on to ' + reached.host + ', so this address was not looked at' };
@@ -79,7 +78,7 @@ function readItems(file) {
   const items = JSON.parse(fs.readFileSync(file, 'utf8'));
   if (!Array.isArray(items) || !items.length) throw new Error('the list has no items');
   items.forEach((e) => {
-    if (!e.item || !(e.url || e.command) || !(e.commit || e.text)) throw new Error('every item needs "item", "url" or "command", and "commit" or "text"');
+    if (!e.item || !e.url || !(e.commit || e.text)) throw new Error('every item needs "item", "url", and "commit" or "text"');
     if (e.commit && !/^[0-9a-f]{40}$/i.test(e.commit)) throw new Error(e.item + ': "commit" needs the full SHA of the merge commit, not a branch or a short one');
     if (e.commit && !works(() => git('cat-file', '-e', e.commit + '^{commit}'))) {
       works(() => git('fetch', '-q', 'origin'));

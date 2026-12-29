@@ -146,3 +146,10 @@ test('scripts are found through a base address and without quotes', async () => 
     }, async (url) => assert.equal((await run(r.dir, [{ item: 'A-1', url: url + '/deep/page', text: 'Archive list' }], ...once)).status, 0));
   }
 });
+
+test('a command in the list is never run', async () => {
+  const r = repo();
+  const mark = path.join(r.dir, 'ran');
+  assert.equal((await run(r.dir, [{ item: 'A-1', command: 'touch ' + mark + ' && echo new', text: 'new' }], ...once)).status, 2);
+  assert.equal(fs.existsSync(mark), false);
+});

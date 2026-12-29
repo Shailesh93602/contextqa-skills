@@ -39,10 +39,11 @@ the end of a factory run with nothing merged → write the scorecard with "Relea
 
 Running the tests on the old build gives a wrong answer that looks right. So:
 
-1. For each item write one entry to `<run folder>/live-items.json`: `item`, `url` (or a read-only `command`), and `commit` or `text`.
+1. For each item write one entry to `<run folder>/live-items.json`: `item`, `url`, and `commit` or `text`.
    - `commit`: the **merge commit**, not the branch's. Teams that squash get a new one: `gh pr view <number> --json mergeCommit`. The full SHA. Best with `release.ready_probe` or an address that answers with
      the version of the running build and nothing else.
-   - A `command` asks the **running environment**. Never git, the pull request or the pipeline: they say what was merged, not what is served.
+   - `release.ready_probe` is a command, not an address → the script can't use it: run it yourself, at the same interval and time limit. It must ask the **running environment**. Never git, the pull request or the
+     pipeline: they say what was merged, not what is served.
    - `text`: from the item's `live.json` or the live marker in its run folder. None there → choose one now from the diff: a text or an answer that only the new build gives. Never "the page opens".
 2. Start it in the background, and go on when it ends:
    `node <this skill's folder>/scripts/wait-live.cjs <run folder>/live-items.json --interval-minutes <release.ready_interval_minutes> --timeout-minutes <release.ready_timeout_minutes>`.
