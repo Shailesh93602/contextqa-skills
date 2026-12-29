@@ -5,7 +5,7 @@ description: Take a bug or a feature from one sentence to a tested change, or a 
 
 # ContextQA software factory
 
-You build and test the change in the repo. ContextQA comes last: it keeps a few cases that check later versions. A person merges.
+You build and test the change in the repo. ContextQA comes last, with a few cases that check later versions.
 
 **For one normal item read only this page, and [references/cases.md](references/cases.md) at step 6.** Open another file only when this page sends
 you there. Don't open other `cqa-*` skills or the MCP server's skills.
@@ -28,7 +28,7 @@ More than screens touched, or a value that is not `auto` → [references/behind-
 | medium | A new feature, or a change seen on 2 or 3 screens | 2 or 3 | yes |
 | large | Many screens, or more than 8 things to check | up to `limits.max_tests_per_item` (4) | yes |
 
-One size up when it changes stored data, who may see or change data, or code many screens share.
+One size up when it changes stored data, who may see or change data, or shared code.
 
 ## 1. Look
 
@@ -65,7 +65,7 @@ Say go, or tell me what to change.
 1. A new branch from the latest base (`git.base_branch`, `git.branch_prefix`, or the repo's own rule). Changes that are not yours → ask.
 2. **Tests, written once, in the repo, in its own test tools**: unit tests, and browser tests for what the user sees. None there → a small Playwright folder (a new
    package goes on the card). Put each control in one helper, so a changed control is one edit. Use these same tests for every check from here on.
-3. A bug (`steps.bug_repro` on): its test must fail on the old code first, at what the report describes. It doesn't → "not reproduced": ask, don't ship a fix. Then name the cause (file and
+3. A bug (`steps.bug_repro` on): its test must fail on the old code first, at what the report describes, with every input it names, read back. The app changed one → "input not held", not "reproduced": save the exact value another way (API, old record), or ask. The test passes → "not reproduced": ask, don't ship a fix. Then name the cause (file and
    line).
 4. The smallest change that meets the checks, by the repo's rules and on its runtime version. Run lint, types, the tests of the changed area and, when `quality.sonar` is on,
    [Sonar's rules](../cqa-factory-setup/references/project-checks.md#sonar). Commit, as `git.author` if set. `steps.build` off → stop after the card.
@@ -87,7 +87,7 @@ medium, 12 for large. Start where it hurts most: lost work, something private sh
 
 - One script for all, in the same test setup. Each makes its own records. Read the result after a reload.
 - One fails → app or script? Your change caused it, or left the request half done → fix it. Older → report it.
-- One that found a bug becomes a test in the repo. Drop the rest.
+- One that found a bug becomes a repo test.
 
 ## 5. Review: medium and large items, once
 
@@ -123,7 +123,6 @@ Not checked: <what, and why> | nothing
 Cost: about <n> credits, <n> minutes
 ```
 
-- "Nothing" is fine. Your own case's mistake is not a catch.
 - `DONE` = on this commit, every check of the card, every `required` check in `quality`, every touched `required` area and every ContextQA case passed. Cases running, blocked or skipped → the
   second headline, never passed.
 - In that folder also note a live marker: one text or answer that only the new build gives. The release check (`cqa-release-scorecard`, its own run after a person merged) looks for it.
@@ -148,5 +147,5 @@ Cost: about <n> credits, <n> minutes
 | `evidence.files` is on, or a controlled release | [references/verification-evidence.md](references/verification-evidence.md) |
 | A proof page is wanted, or `evidence.proof_page` is on | [references/proof-page.md](references/proof-page.md) |
 | `steps.pr_impact` is on and a PR is open | the `cqa-pr-impact-loop` skill |
-| An option you don't know, or a value that is not allowed (ask, never guess) | [references/options.md](references/options.md) |
+| `quality.sonar` is not `off`; an unknown option, or a value that is not allowed (ask, never guess) | [references/options.md](references/options.md) |
 | The user wants to change options | the `cqa-factory-setup` skill |

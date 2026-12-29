@@ -27,6 +27,9 @@ them.
 
 ### Fixed
 - PR impact: a repository enrolled in another workspace is noticed, and the analysis is done for the workspace the factory tests in. "No tests were searched" is reported as not checked, not as "0 impacted".
+- A bug report that names several inputs: each one is tried, and what the app saved is compared with what the report says. The app changed it → "input not held", not "reproduced".
+- A bug fix report starts with the times: verdict, cause named, first code change, verified.
+- With Sonar on, the agent reads its rules before it writes code.
 - The scorecard says whether credits were read from ContextQA or estimated, and never mixes the two.
 
 ## 2.3.0 - 2026-12-28

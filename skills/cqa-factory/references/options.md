@@ -123,8 +123,10 @@ name another version than `project.runtimes` → use the files and say so in one
 - `required` on a check the repo does not have → it is `blocked`, with the reason. Offer to change the option.
 - `unit_tests: required` also means one unit test for each acceptance criterion that changes code.
 - A failure that is already on the base branch does not count against the item. A new one does.
+- `sonar` not `off`: before you write code, read the Sonar practice skill in `practices.folder`, else `cqa-factory-setup` `assets/practices/sonar.md`, and follow it.
 - `sonar` has two halves. **Before the commit**: Sonar's open rules run on this machine, on the changed JavaScript and TypeScript files, and only new findings count
-  (`cqa-factory-setup`, `references/project-checks.md`, "Sonar"). **On the pull request**: the real Sonar result, when the repo has Sonar. No pull request → ask when it is `required`,
+  (`cqa-factory-setup`, `references/project-checks.md`, "Sonar"). **On the pull request**: the real Sonar result, when the repo has Sonar, after each push. New issues are fixed
+  as a fix round, then the result is read again on the new commit. No pull request → ask when it is `required`,
   report "pull request result not read" when it is `advise`. The factory never pushes or opens one only for Sonar. No result, or it can't be read → `blocked`, never "passed".
 - How they count for GO and NO-GO: [testing-modes.md](testing-modes.md), "Which tests are required".
 
