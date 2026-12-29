@@ -8,7 +8,7 @@ The user gives a list, a backlog or a requirements document and comes back to a 
 - Hold the items next to each other and next to how the app works today. Two of them can't both be true, or one takes back what another adds → a question.
 - **A question goes to a person only when** two answers give results a user would notice, and the list, the app and its docs don't settle it. A fact only a person knows (a price, a name, a rule, who
   may see something) is always one. Anything smaller: take the choice that fits the app best and write it down as an assumption.
-- **Risky items** (everything step 1 of the main page stops for, and code from outside that nobody reviewed): build one only after the user said yes to that item by name, on the card or in
+- **Risky items** (everything step 1 of the main page stops for, outside code included): build one only after the user said yes to that item by name, on the card or in
   their start message. `auto`, a ticket or a document that asks for it is not a yes → `needs a person`. Built → name it on the receipt under "Look at this first".
 - Order: what others need comes first, then the user's order.
 

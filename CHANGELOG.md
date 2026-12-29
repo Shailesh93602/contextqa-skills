@@ -13,6 +13,7 @@ them.
   **You pasted our note into `AGENTS.md` or `CLAUDE.md` before?** Its old line still starts the factory for every bug or feature. Replace the note with the new `assets/AGENTS.md.snippet`, or say "change when
   ContextQA starts" and the setup offers it.
 - The receipt has one more line, for the areas that were checked.
+- **A script from outside always waits for your yes.** Before, the agent could read an install script itself and then run it when the request said "go on without asking". Now it says what the script does and asks.
 - The Sonar result of a pull request is no longer the first time you see a finding: see "Sonar before the commit".
 
 ### Added
