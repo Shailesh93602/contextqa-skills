@@ -5,6 +5,28 @@ guides. The MCP server's tools are served from `https://mcp.contextqa.com/mcp`
 and change on their own schedule; this file notes where the plugin's docs follow
 them.
 
+## 2.4.0 - 2026-12-29
+
+### Changed
+- **ContextQA starts only when you ask for it.** Before, a repo with `.contextqa/factory.json` started the factory for every bug or feature. Now that needs the new `start` setting on `always`. To keep the old
+  behaviour, say "always use ContextQA in this repo".
+- The receipt has one more line, for the areas that were checked.
+- The Sonar result of a pull request is no longer the first time you see a finding: see "Sonar before the commit".
+
+### Added
+- **When ContextQA starts** (`start`): only when asked (default), suggest it where it helps, ask for each task, ask once per session, or always. Each person can have their own value in `~/.contextqa/start.json`;
+  a repo can have one for everyone. In Claude Code a small hook reads it at the start of a session and prints nothing while it is on the default.
+- **Areas you control** (`coverage`): screens, APIs, database, services, logs and late work. Each is `auto` (checked when the change touches it), `required`, `advise` or `off`. What you say for one run wins.
+- **The saved row, not only the page.** For a change that stores data, every saved field is compared in the test database, read-only. In a ContextQA case too, when the environment has a database connection. Never on a
+  production database.
+- **Sonar before the commit**: Sonar's open rules run on the changed JavaScript and TypeScript files, and only new findings count. "Could not check" is never a pass.
+- **Merged is not live**: the release check waits until the environment serves the merged build (`release`), and shows when each item went live.
+- **Choices while building** (`approvals.design_decisions`): let the agent decide between two sound designs, with a record of what it chose and why.
+
+### Fixed
+- PR impact: a repository enrolled in another workspace is noticed, and the analysis is done for the workspace the factory tests in. "No tests were searched" is reported as not checked, not as "0 impacted".
+- The scorecard says whether credits were read from ContextQA or estimated, and never mixes the two.
+
 ## 2.3.0 - 2026-12-28
 
 ### Changed
